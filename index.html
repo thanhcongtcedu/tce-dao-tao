@@ -1950,6 +1950,32 @@
     </div>
   </div>
 
+  <!-- MODAL CHUYỂN LỚP HỌC SINH (GIỮ NGUYÊN 100% DỮ LIỆU ĐIỂM DANH & ĐIỂM SỐ) -->
+  <div class="modal-backdrop" id="transferStudentModal">
+    <div class="modal" style="max-width: 480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:var(--primary-dark);">🔀 Chuyển Lớp Học Sinh</h3>
+        <button class="btn-outline" onclick="closeTransferStudentModal()">✖ Đóng</button>
+      </div>
+      <input type="hidden" id="transferStudentId" />
+      <div style="background:var(--primary-light); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:13px;">
+        <div>Học sinh: <strong id="transferStudentNameLabel"></strong></div>
+        <div style="margin-top:4px; color:var(--muted);">Lớp hiện tại: <strong id="transferCurrentClassLabel" style="color:var(--primary);"></strong></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="transferTargetClassSelect">Chọn Lớp mới muốn chuyển sang</label>
+        <select id="transferTargetClassSelect" style="font-weight:700;"></select>
+      </div>
+      <div style="background:var(--success-bg); border:1px solid #86efac; border-radius:10px; padding:9px 12px; margin-bottom:14px; font-size:12px; color:var(--success); line-height:1.45;">
+        ✅ <strong>Giữ nguyên 100% dữ liệu:</strong> Toàn bộ lịch sử điểm danh 10 buổi, điểm Kiểm tra 5 buổi, điểm Thi thử TOPIK 5 buổi, nhận xét GV, ngày bắt đầu – kết thúc học và SĐT Zalo của học sinh sẽ tự động chuyển nguyên vẹn sang lớp mới.
+      </div>
+      <div class="btn-group" style="justify-content:flex-end;">
+        <button class="btn-outline" onclick="closeTransferStudentModal()">Hủy</button>
+        <button class="btn-primary" onclick="confirmTransferStudent()">🔀 Xác nhận chuyển lớp</button>
+      </div>
+    </div>
+  </div>
+
   <!-- THÔNG BÁO TOAST SANG TRỌNG -->
   <div class="tce-toast" id="tceToast"></div>
 
@@ -3845,7 +3871,10 @@
             <td>
               <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
                 <div style="font-weight: 700;">${s.name}</div>
-                <button class="btn-icon-mini" onclick="openEditStudentModal('${s.id}')" title="Sửa thông tin hoặc chuyển lớp">✏️</button>
+                <div style="display:flex; gap:3px; flex-shrink:0;">
+                  <button class="btn-icon-mini" onclick="openTransferStudentModal('${s.id}')" title="Chuyển lớp (giữ nguyên toàn bộ dữ liệu học sinh)">🔀</button>
+                  <button class="btn-icon-mini" onclick="openEditStudentModal('${s.id}')" title="Sửa thông tin học sinh">✏️</button>
+                </div>
               </div>
               <div style="font-size: 11px; color: var(--muted);">Mã: ${s.code} • <span class="visa-tag">${s.visaType}</span></div>
               <div class="student-date-box" style="display:flex; flex-direction:column; gap:3px; margin-top:5px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:4px 6px;">
@@ -4581,6 +4610,78 @@
       document.getElementById("editStudentModal").style.display = "none";
     }
 
+    // CHUYỂN TOÀN BỘ DỮ LIỆU ĐIỂM DANH, ĐIỂM KT, ĐIỂM TOPIK & NHẬN XÉT SANG LỚP MỚI (KHÔNG MẤT DỮ LIỆU)
+    function migrateStudentDataToNewClass(studentId, oldClassId, newClassId) {
+      if (!studentId || !oldClassId || !newClassId || oldClassId === newClassId) return;
+
+      // 1. Di chuyển toàn bộ dữ liệu điểm danh (mọi ngày/tuần/năm)
+      Object.keys(attendanceRecords).forEach(dsKey => {
+        const parts = dsKey.split("__");
+        if (parts.length === 3 && parts[1] === oldClassId && attendanceRecords[dsKey] && attendanceRecords[dsKey][studentId]) {
+          const newDsKey = `${parts[0]}__${newClassId}__${parts[2]}`;
+          if (!attendanceRecords[newDsKey]) attendanceRecords[newDsKey] = {};
+          attendanceRecords[newDsKey][studentId] = structuredClone(attendanceRecords[dsKey][studentId]);
+          delete attendanceRecords[dsKey][studentId];
+        }
+      });
+
+      // 2. Di chuyển toàn bộ điểm kiểm tra 5 buổi, điểm thi thử TOPIK 5 buổi & nhận xét GV (mọi tuần/năm)
+      Object.keys(weeklyEvaluations).forEach(wKey => {
+        const parts = wKey.split("__");
+        if (parts.length === 2 && parts[1] === oldClassId && weeklyEvaluations[wKey] && weeklyEvaluations[wKey][studentId]) {
+          const newWKey = `${parts[0]}__${newClassId}`;
+          if (!weeklyEvaluations[newWKey]) weeklyEvaluations[newWKey] = {};
+          weeklyEvaluations[newWKey][studentId] = structuredClone(weeklyEvaluations[wKey][studentId]);
+          delete weeklyEvaluations[wKey][studentId];
+        }
+      });
+
+      // 3. Cập nhật thông tin lớp trên thiết bị đang khóa định danh (nếu có)
+      if (boundDeviceStudent && boundDeviceStudent.studentId === studentId) {
+        boundDeviceStudent.classId = newClassId;
+        localStorage.setItem("tce_bound_device_student", JSON.stringify(boundDeviceStudent));
+      }
+    }
+
+    function openTransferStudentModal(studentId) {
+      if (appConfig.classes.length <= 1) {
+        return showToast("⚠️ Cần có ít nhất 2 lớp học để chuyển lớp! Hãy bấm '➕ Thêm lớp' trước.");
+      }
+      const s = students.find(x => x.id === studentId);
+      if (!s) return;
+      const curClsName = getClassById(s.classId)?.name || s.classId;
+      document.getElementById("transferStudentId").value = s.id;
+      document.getElementById("transferStudentNameLabel").textContent = `${s.name} (${s.code})`;
+      document.getElementById("transferCurrentClassLabel").textContent = curClsName;
+
+      const targetSel = document.getElementById("transferTargetClassSelect");
+      const otherClasses = appConfig.classes.filter(c => c.id !== s.classId);
+      targetSel.innerHTML = otherClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      document.getElementById("transferStudentModal").style.display = "flex";
+    }
+
+    function closeTransferStudentModal() {
+      document.getElementById("transferStudentModal").style.display = "none";
+    }
+
+    function confirmTransferStudent() {
+      const id = document.getElementById("transferStudentId").value;
+      const newClassId = document.getElementById("transferTargetClassSelect").value;
+      const s = students.find(x => x.id === id);
+      if (!s || !newClassId || newClassId === s.classId) return;
+
+      const oldClassId = s.classId;
+      const newClassName = getClassById(newClassId)?.name || newClassId;
+
+      migrateStudentDataToNewClass(s.id, oldClassId, newClassId);
+      s.classId = newClassId;
+
+      saveState();
+      closeTransferStudentModal();
+      refreshAllViews();
+      showToast(`🔀 Đã chuyển "${s.name}" sang "${newClassName}" (giữ nguyên 100% dữ liệu)!`);
+    }
+
     function saveEditedStudent() {
       const id = document.getElementById("editStudentId").value;
       const s = students.find(x => x.id === id);
@@ -4592,7 +4693,12 @@
       if (startDate && endDate && endDate < startDate) {
         return alert("⚠️ Ngày kết thúc học phải lớn hơn hoặc bằng Ngày bắt đầu học!");
       }
-      s.classId = document.getElementById("editStudentClassSelect").value;
+      const oldClassId = s.classId;
+      const newClassId = document.getElementById("editStudentClassSelect").value;
+      if (oldClassId !== newClassId) {
+        migrateStudentDataToNewClass(s.id, oldClassId, newClassId);
+      }
+      s.classId = newClassId;
       s.code = document.getElementById("editStudentCode").value.trim() || s.code;
       s.name = name;
       s.visaType = document.getElementById("editStudentVisa").value.trim() || "Visa D4-1";
