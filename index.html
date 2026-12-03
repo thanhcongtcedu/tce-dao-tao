@@ -863,6 +863,149 @@
       border-color: #93c5fd;
     }
 
+    .teacher-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .teacher-kpi-item {
+      background: linear-gradient(135deg, #f8faff 0%, #ffffff 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kpi-icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .quick-day-bar {
+      background: linear-gradient(90deg, #ecfdf5 0%, #f0f9ff 100%);
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .student-hero-banner {
+      background: linear-gradient(135deg, #0f1f4b 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 14px 12px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22);
+    }
+
+    .student-hero-banner .logo-pill {
+      display: inline-flex;
+      background: #ffffff;
+      padding: 4px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    /* CHẾ ĐỘ GIAO DIỆN TỐI (DARK MODE SANG TRỌNG) */
+    body.dark-mode {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary-light: #1e293b;
+      background: radial-gradient(circle at top right, #172554 0%, #0b1120 48%, #070b14 100%);
+    }
+
+    body.dark-mode .role-nav-wrap {
+      background: rgba(17, 24, 39, 0.9);
+      border-bottom-color: #1e293b;
+    }
+
+    body.dark-mode .role-tab,
+    body.dark-mode .day-pill,
+    body.dark-mode .holiday-pill,
+    body.dark-mode .btn-outline,
+    body.dark-mode .week-bar-inner,
+    body.dark-mode .stat-box,
+    body.dark-mode .teacher-kpi-item,
+    body.dark-mode .phone-frame,
+    body.dark-mode .modal,
+    body.dark-mode .settings-section,
+    body.dark-mode .rubric-details,
+    body.dark-mode .empty-state-box,
+    body.dark-mode .day-pair-col,
+    body.dark-mode .avg-score-box {
+      background: #111827 !important;
+      color: #f1f5f9 !important;
+      border-color: #243247 !important;
+    }
+
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+
+    body.dark-mode th {
+      background: #1e293b;
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+
+    body.dark-mode td {
+      border-bottom-color: #1e293b;
+    }
+
+    body.dark-mode tbody tr:hover {
+      background-color: #172033;
+    }
+
+    body.dark-mode .pin-banner,
+    body.dark-mode .device-lock-box,
+    body.dark-mode .quick-day-bar {
+      background: #172554 !important;
+      border-color: #1d4ed8 !important;
+      color: #e2e8f0 !important;
+    }
+
+    @media print {
+      header, .role-nav-wrap, .week-bar, .pin-banner, .btn-group, .class-quick-actions, .quick-day-bar, .rubric-details, .mobile-scroll-hint, .modal-backdrop, .tce-toast {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 10px !important;
+      }
+      .table-scroll-wrap {
+        overflow: visible !important;
+      }
+    }
+
     .settings-section {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -1086,6 +1229,9 @@
         <button class="btn-customize" style="background:#dcfce7; color:#166534;" onclick="forceSyncNow()" id="syncStatusBtn" title="Mọi thao tác trên bất kỳ thiết bị nào đều tự động đồng bộ trực tiếp trên web">
           🟢 Tự động đồng bộ Web
         </button>
+        <button class="btn-customize" id="themeToggleBtn" onclick="toggleDarkMode()" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.28);" title="Đổi giao diện Sáng / Tối">
+          🌙 Tối
+        </button>
         <button class="btn-customize" onclick="requestProtectedAction('director', openSettingsModal)">⚙️ Cài đặt TCE Đào tạo</button>
         <button class="btn-customize" style="background:rgba(255,255,255,0.2); color:#fff;" onclick="lockAllRoles()">🔒 Khóa quyền</button>
         <a class="pill" href="https://drive.google.com/drive/my-drive" target="_blank">
@@ -1274,8 +1420,15 @@
             <button class="btn-zalo" onclick="openClassSummaryZaloModal('teacher')">💬 Báo cáo Zalo Cả Lớp</button>
             <button class="btn-outline" onclick="markWholeWeekAll10SessionsPresent()">📅 Đủ buổi Có mặt</button>
             <button class="btn-outline" onclick="exportWeeklyCSV()">📥 Xuất Excel/CSV</button>
+            <button class="btn-outline" onclick="window.print()" title="In hoặc lưu PDF báo cáo lớp">🖨️ In</button>
           </div>
         </div>
+
+        <!-- THANH CHUYỂN NHANH LỚP 1 BẤM & CHỈ SỐ TỔNG QUAN LỚP -->
+        <div style="margin-bottom:12px;">
+          <div class="day-pills" id="teacherClassQuickPills"></div>
+        </div>
+        <div class="teacher-kpi-strip" id="teacherQuickStats"></div>
 
         <div class="controls-bar">
           <div>
@@ -1294,6 +1447,14 @@
           <div>
             <label for="searchStudent">Tìm học sinh</label>
             <input type="text" id="searchStudent" placeholder="Nhập tên hoặc mã HS..." oninput="refreshAllViews()" />
+          </div>
+        </div>
+
+        <div class="quick-day-bar">
+          <span style="font-size:12.5px; font-weight:800; color:#065f46;" id="quickDayLabel">⚡ Điểm danh nhanh ngày đang chọn:</span>
+          <div class="btn-group">
+            <button class="btn-success" style="padding:5px 11px; font-size:12px;" onclick="markSelectedDaySessionPresent('SANG')">☀️ Ca Sáng: Cả lớp Có mặt</button>
+            <button class="btn-primary" style="padding:5px 11px; font-size:12px;" onclick="markSelectedDaySessionPresent('CHIEU')">🌤️ Ca Chiều: Cả lớp Có mặt</button>
           </div>
         </div>
 
@@ -1356,10 +1517,12 @@
     <section class="role-view active" id="view_student">
       <div class="phone-frame">
         <div class="phone-notch"></div>
-        <div style="text-align:center; margin-bottom:12px;">
-          <img id="mobileLogoImg" alt="THÀNH CÔNG" style="max-height:42px; object-fit:contain; margin-bottom:4px; display:none;" />
-          <h2 style="font-size:17px; color:var(--primary-dark);">📱 Điểm Danh Học Viên TCE Đào Tạo</h2>
-          <p style="font-size:12px; color:var(--muted);" id="mobileDateSessionLabel"></p>
+        <div class="student-hero-banner">
+          <div class="logo-pill">
+            <img id="mobileLogoImg" alt="THÀNH CÔNG" style="max-height:36px; object-fit:contain; display:none;" />
+          </div>
+          <h2 style="font-size:16.5px; font-weight:800; color:#ffffff; margin-bottom:3px;">📱 Điểm Danh Học Viên TCE Đào Tạo</h2>
+          <p style="font-size:11.5px; color:rgba(255,255,255,0.88);" id="mobileDateSessionLabel"></p>
         </div>
 
         <!-- THÔNG BÁO KHÓA ĐỊNH DANH 1 ĐIỆN THOẠI = 1 HỌC SINH -->
@@ -1686,6 +1849,20 @@
         <h4>🏫 3. Quản lý Lớp học (Thêm / Đổi tên / Xóa lớp)</h4>
         <div id="classEditorList"></div>
         <button class="btn-outline" style="margin-top:6px;" onclick="addClassRow()">➕ Thêm Lớp mới</button>
+      </div>
+
+      <div class="settings-section">
+        <h4>💾 4. Sao lưu &amp; Khôi phục toàn bộ dữ liệu (An toàn tuyệt đối)</h4>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          Tải file sao lưu dự phòng về máy tính (chứa toàn bộ Lớp, Học sinh, Điểm danh, Điểm KT &amp; TOPIK) hoặc khôi phục lại bất cứ lúc nào:
+        </p>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="exportFullBackupJson()">📥 Tải file Sao lưu (.json)</button>
+          <label class="btn-outline" style="margin:0; cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:8px 12px; border-radius:8px; font-size:12.5px; font-weight:600; color:var(--text);">
+            📂 Khôi phục từ file Sao lưu
+            <input type="file" accept=".json" style="display:none;" onchange="importFullBackupJson(event)" />
+          </label>
+        </div>
       </div>
 
       <div class="btn-group" style="justify-content: space-between; margin-top: 16px;">
@@ -3383,9 +3560,59 @@
       const classId = document.getElementById("classSelect").value;
       ensureWeeklyStructuresForClass(classId);
 
+      // Thanh chuyển nhanh lớp 1 bấm
+      const quickPillsEl = document.getElementById("teacherClassQuickPills");
+      if (quickPillsEl) {
+        quickPillsEl.innerHTML = appConfig.classes.map(c => {
+          const cnt = students.filter(x => x.classId === c.id).length;
+          return `<button class="day-pill ${c.id === classId ? 'active' : ''}" onclick="selectTeacherClassQuickPill('${c.id}')">🏫 ${c.name} (${cnt})</button>`;
+        }).join("");
+      }
+
+      const days = getCurrentWeekDays();
+      const activeDay = days[selectedDayIndex] || days[0];
+      const quickDayLabel = document.getElementById("quickDayLabel");
+      if (quickDayLabel && activeDay) {
+        quickDayLabel.textContent = `⚡ Điểm danh nhanh ${activeDay.fullName} (${activeDay.vnDate}):`;
+      }
+
+      // Chỉ số tổng quan nhanh của lớp đang mở
+      const quickStatsEl = document.getElementById("teacherQuickStats");
+      if (quickStatsEl) {
+        const allClsStu = students.filter(x => x.classId === classId);
+        let pSum = 0, possSum = 0, ktS = 0, ktC = 0, tpPass = 0, warnC = 0;
+        allClsStu.forEach(st => {
+          const sm = evaluateStudentWeeklySummary(st);
+          pSum += sm.presentSessions;
+          possSum += sm.totalSessions;
+          if (sm.avgScore !== null) { ktS += sm.avgScore; ktC++; }
+          if (sm.topikInfo.hasScore && sm.topikInfo.isPass) tpPass++;
+          if (sm.needsWarning) warnC++;
+        });
+        const rate = possSum > 0 ? Math.round((pSum / possSum) * 100) : 100;
+        const avgKt = ktC > 0 ? (ktS / ktC).toFixed(1) : "--";
+        quickStatsEl.innerHTML = `
+          <div class="teacher-kpi-item">
+            <div class="kpi-icon-circle" style="background:#eff6ff; color:#1d4ed8;">👥</div>
+            <div><div style="font-size:11px; color:var(--muted); font-weight:700;">SĨ SỐ LỚP</div><div style="font-size:17px; font-weight:800;">${allClsStu.length} HS</div></div>
+          </div>
+          <div class="teacher-kpi-item">
+            <div class="kpi-icon-circle" style="background:#ecfdf5; color:#059669;">✅</div>
+            <div><div style="font-size:11px; color:var(--muted); font-weight:700;">CHUYÊN CẦN LỚP</div><div style="font-size:17px; font-weight:800; color:var(--success);">${rate}%</div></div>
+          </div>
+          <div class="teacher-kpi-item">
+            <div class="kpi-icon-circle" style="background:#f5f3ff; color:#6d28d9;">📝</div>
+            <div><div style="font-size:11px; color:var(--muted); font-weight:700;">ĐTB KIỂM TRA</div><div style="font-size:17px; font-weight:800; color:var(--purple);">${avgKt}</div></div>
+          </div>
+          <div class="teacher-kpi-item">
+            <div class="kpi-icon-circle" style="background:#f0f9ff; color:#0284c7;">🎓</div>
+            <div><div style="font-size:11px; color:var(--muted); font-weight:700;">ĐẠT TOPIK / NHẮC NHỞ</div><div style="font-size:15px; font-weight:800;"><span style="color:var(--info);">${tpPass} đạt</span> • <span style="color:var(--danger);">${warnC} nhắc</span></div></div>
+          </div>
+        `;
+      }
+
       const holidayPillsEl = document.getElementById("teacherHolidayPills");
       if (holidayPillsEl) {
-        const days = getCurrentWeekDays();
         holidayPillsEl.innerHTML = days.map(d => {
           const st = getClassHolidayStatus(classId, d.iso);
           const isHol = st.type === "holiday";
@@ -3528,6 +3755,98 @@
       saveState();
       renderDirectorDashboard();
       renderStaffPortal();
+    }
+
+    function selectTeacherClassQuickPill(classId) {
+      const sel = document.getElementById("classSelect");
+      if (sel) {
+        sel.value = classId;
+        refreshAllViews();
+      }
+    }
+
+    function markSelectedDaySessionPresent(sessionId) {
+      const classId = document.getElementById("classSelect").value;
+      const days = getCurrentWeekDays();
+      const d = days[selectedDayIndex] || days[0];
+      if (!d) return;
+      ensureWeeklyStructuresForClass(classId);
+      const list = getCurrentClassStudents();
+      if (list.length === 0) return showToast("⚠️ Lớp này chưa có học sinh nào!");
+      const dsKey = getDaySessionRecordKey(d.iso, classId, sessionId);
+      list.forEach(s => {
+        if (!getStudentDayScheduleStatus(s, d.iso).isOff) {
+          attendanceRecords[dsKey][s.id].status = "present";
+        }
+      });
+      saveState();
+      refreshAllViews();
+      const sesName = sessionId === "SANG" ? "Ca Sáng" : "Ca Chiều";
+      showToast(`✅ Đã điểm danh Có mặt cả lớp (${d.fullName} - ${sesName})!`);
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("tce_theme_mode", isDark ? "dark" : "light");
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+    }
+
+    function applySavedTheme() {
+      const saved = localStorage.getItem("tce_theme_mode");
+      if (saved === "dark") {
+        document.body.classList.add("dark-mode");
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) btn.textContent = "☀️ Sáng";
+      }
+    }
+
+    function exportFullBackupJson() {
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        app: "TCE Dao Tao",
+        payload: buildFullSharedPayload()
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `TCE_Sao_Luu_Du_Lieu_${formatDateISO(getTodayDateOnly())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("💾 Đã tải về file sao lưu dữ liệu thành công!");
+    }
+
+    function importFullBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const p = parsed.payload || parsed;
+          if (!p || !p.appConfig || !Array.isArray(p.students)) {
+            return alert("❌ File sao lưu không đúng định dạng của TCE Đào Tạo!");
+          }
+          if (!confirm(`Khôi phục ${p.students.length} học sinh và ${p.appConfig.classes?.length || 0} lớp học từ file sao lưu này?`)) return;
+          appConfig = p.appConfig;
+          students = p.students;
+          if (p.attendanceRecords) attendanceRecords = p.attendanceRecords;
+          if (p.weeklyEvaluations) weeklyEvaluations = p.weeklyEvaluations;
+          if (p.weeklyClassMeta) weeklyClassMeta = p.weeklyClassMeta;
+          if (p.currentPin) currentPin = p.currentPin;
+          if (p.studentDeviceRegistry) studentDeviceRegistry = p.studentDeviceRegistry;
+          saveState(false, true);
+          applyConfigToUI();
+          refreshAllViews();
+          closeSettingsModal();
+          showToast("✅ Đã khôi phục toàn bộ dữ liệu & đồng bộ lên Web!");
+        } catch (err) {
+          alert("❌ Không thể đọc file sao lưu: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
     }
 
     function markWholeWeekAll10SessionsPresent() {
@@ -4166,6 +4485,7 @@
       }
     });
 
+    applySavedTheme();
     checkUrlSnapshotImport();
     if (!hasImportedUrlSnapshot && Object.keys(weeklyEvaluations).length === 0) {
       seedInitialWeeklyDemoData();
