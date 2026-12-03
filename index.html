@@ -923,20 +923,40 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
 
-    /* CHẾ ĐỘ GIAO DIỆN TỐI (DARK MODE SANG TRỌNG) */
+    /* CHẾ ĐỘ GIAO DIỆN TỐI (DARK MODE CHUẨN TƯƠNG PHẢN CAO, CỰC DỄ NHÌN) */
     body.dark-mode {
-      --bg: #0b1120;
-      --card: #111827;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #1e293b;
+      --primary: #60a5fa;
+      --primary-dark: #f1f5f9;
+      --primary-mid: #3b82f6;
       --primary-light: #1e293b;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.2);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.2);
+      --info: #38bdf8;
+      --info-bg: rgba(14, 165, 233, 0.2);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.2);
+      --purple: #c084fc;
+      --purple-bg: rgba(168, 85, 247, 0.2);
+      --bg: #0b1120;
+      --card: #131c31;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #2a3a54;
       background: radial-gradient(circle at top right, #172554 0%, #0b1120 48%, #070b14 100%);
+      color: #f8fafc;
     }
 
     body.dark-mode .role-nav-wrap {
-      background: rgba(17, 24, 39, 0.9);
-      border-bottom-color: #1e293b;
+      background: rgba(19, 28, 49, 0.94);
+      border-bottom-color: #2a3a54;
+    }
+
+    body.dark-mode .card {
+      background: #131c31;
+      border-color: #2a3a54;
+      color: #f8fafc;
     }
 
     body.dark-mode .role-tab,
@@ -952,40 +972,172 @@
     body.dark-mode .rubric-details,
     body.dark-mode .empty-state-box,
     body.dark-mode .day-pair-col,
-    body.dark-mode .avg-score-box {
-      background: #111827 !important;
-      color: #f1f5f9 !important;
-      border-color: #243247 !important;
+    body.dark-mode .avg-score-box,
+    body.dark-mode .staff-filter-box {
+      background: #18233a !important;
+      color: #f8fafc !important;
+      border-color: #334766 !important;
+    }
+
+    body.dark-mode .role-tab.active,
+    body.dark-mode .day-pill.active {
+      background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+      color: #ffffff !important;
+      border-color: #60a5fa !important;
+    }
+
+    body.dark-mode .holiday-pill.is-off {
+      background: rgba(245, 158, 11, 0.25) !important;
+      color: #fde68a !important;
+      border-color: #f59e0b !important;
+    }
+
+    body.dark-mode .year-cal-field,
+    body.dark-mode #todayRealDateBadge {
+      background: #1e3a8a !important;
+      color: #e0f2fe !important;
+      border-color: #60a5fa !important;
+    }
+
+    body.dark-mode .year-cal-field label,
+    body.dark-mode .year-cal-field select {
+      color: #ffffff !important;
+      background: transparent !important;
+    }
+
+    body.dark-mode .year-cal-field option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    body.dark-mode .holiday-bar-box {
+      background: rgba(245, 158, 11, 0.14) !important;
+      border-color: rgba(251, 191, 36, 0.45) !important;
+    }
+
+    body.dark-mode .holiday-bar-box > span {
+      color: #fde68a !important;
+    }
+
+    body.dark-mode .quick-day-bar {
+      background: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(52, 211, 153, 0.45) !important;
+    }
+
+    body.dark-mode .quick-day-bar > span {
+      color: #6ee7b7 !important;
+    }
+
+    body.dark-mode .pin-banner,
+    body.dark-mode .device-lock-box {
+      background: rgba(37, 99, 235, 0.18) !important;
+      border-color: #60a5fa !important;
+      color: #e2e8f0 !important;
+    }
+
+    body.dark-mode .pin-code-display {
+      color: #93c5fd !important;
+    }
+
+    body.dark-mode label,
+    body.dark-mode .stat-box .label,
+    body.dark-mode .stat-box .sub,
+    body.dark-mode .rubric-details {
+      color: #cbd5e1 !important;
+    }
+
+    body.dark-mode .card-title,
+    body.dark-mode .day-pair-title,
+    body.dark-mode .avg-score-num,
+    body.dark-mode .settings-section h4,
+    body.dark-mode .rubric-details summary,
+    body.dark-mode h2,
+    body.dark-mode h3 {
+      color: #f8fafc !important;
     }
 
     body.dark-mode input,
     body.dark-mode select,
     body.dark-mode textarea {
-      background: #0f172a;
-      color: #f8fafc;
-      border-color: #334155;
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #3b4f6e !important;
+      color-scheme: dark;
+    }
+
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder {
+      color: #94a3b8;
     }
 
     body.dark-mode th {
       background: #1e293b;
-      color: #cbd5e1;
-      border-color: #334155;
+      color: #e2e8f0;
+      border-color: #334766;
     }
 
     body.dark-mode td {
-      border-bottom-color: #1e293b;
+      border-bottom-color: #243247;
+      color: #f1f5f9;
     }
 
     body.dark-mode tbody tr:hover {
-      background-color: #172033;
+      background-color: #1c2942;
     }
 
-    body.dark-mode .pin-banner,
-    body.dark-mode .device-lock-box,
-    body.dark-mode .quick-day-bar {
-      background: #172554 !important;
-      border-color: #1d4ed8 !important;
-      color: #e2e8f0 !important;
+    body.dark-mode .btn-icon-mini {
+      background: #243247;
+      border-color: #3b4f6e;
+      color: #f8fafc;
+    }
+
+    body.dark-mode #directorWarningList > div {
+      background: rgba(239, 68, 68, 0.14) !important;
+      border-color: rgba(248, 113, 113, 0.45) !important;
+    }
+    body.dark-mode #directorWarningList > div * {
+      color: #fecaca !important;
+    }
+    body.dark-mode #directorWarningList .btn-zalo {
+      color: #ffffff !important;
+    }
+
+    body.dark-mode #directorPraiseList > div {
+      background: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(52, 211, 153, 0.45) !important;
+    }
+    body.dark-mode #directorPraiseList > div * {
+      color: #bbf7d0 !important;
+    }
+    body.dark-mode #directorPraiseList .btn-zalo {
+      color: #ffffff !important;
+    }
+
+    body.dark-mode #mobileStudentStatusBox > div {
+      background: #18233a !important;
+      border-color: #3b82f6 !important;
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode .visa-tag {
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+    }
+
+    body.dark-mode .rank-none {
+      background: #243247;
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .session-cell-btn.st-off {
+      background: #1e293b;
+      color: #94a3b8;
+      border-color: #475569;
+    }
+
+    body.dark-mode .student-date-box {
+      background: #0f172a !important;
+      border-color: #334766 !important;
     }
 
     @media print {
@@ -1278,7 +1430,7 @@
           <button class="btn-primary" style="padding:5px 10px; font-size:12px;" onclick="jumpToToday()">📍 Về hôm nay</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div class="cal-field" style="background:#eff6ff; border:1.5px solid #2563eb; border-radius:8px; padding:3px 8px;">
+          <div class="cal-field year-cal-field" style="background:#eff6ff; border:1.5px solid #2563eb; border-radius:8px; padding:3px 8px;">
             <label for="calendarYearSelect" style="margin:0; font-size:12.5px; font-weight:800; color:#1e3a8a;">🗓️ Năm:</label>
             <select id="calendarYearSelect" onchange="jumpToSelectedMonthYear()" style="width:auto; padding:4px 8px; font-size:13px; font-weight:800; color:#1e3a8a; border:none; background:transparent;"></select>
           </div>
@@ -1458,7 +1610,7 @@
           </div>
         </div>
 
-        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div class="holiday-bar-box" style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
           <span style="font-size:12.5px; font-weight:800; color:#92400e;">🏖️ Điều chỉnh ngày học sinh được nghỉ trong tuần (bấm để bật/tắt):</span>
           <div class="day-pills" id="teacherHolidayPills"></div>
         </div>
@@ -1604,7 +1756,7 @@
         </div>
 
         <!-- THANH BỘ LỌC BÁO CÁO CHIA THEO LỚP & TRẠNG THÁI -->
-        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:14px;">
+        <div class="staff-filter-box" style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span style="font-size:12.5px; font-weight:800; color:var(--primary-dark);">🏫 1. Chọn Lớp cần báo cáo:</span>
@@ -1889,7 +2041,7 @@
     </svg>`);
     const DEFAULT_LOGO_PATH = window.location.protocol === "file:"
       ? "../../brain/8f5e7967-86d9-4e46-8154-ac7c79435fdb/.user_uploaded/media_1794995846465_8e416321.jpg"
-      : DEFAULT_LOGO_SVG;
+      : "./logo.jpg";
 
     function escapeHtmlAttr(str) {
       return String(str ?? "")
@@ -3696,7 +3848,7 @@
                 <button class="btn-icon-mini" onclick="openEditStudentModal('${s.id}')" title="Sửa thông tin hoặc chuyển lớp">✏️</button>
               </div>
               <div style="font-size: 11px; color: var(--muted);">Mã: ${s.code} • <span class="visa-tag">${s.visaType}</span></div>
-              <div style="display:flex; flex-direction:column; gap:3px; margin-top:5px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:4px 6px;">
+              <div class="student-date-box" style="display:flex; flex-direction:column; gap:3px; margin-top:5px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:4px 6px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:10.5px;">
                   <span style="color:var(--muted); font-weight:700; white-space:nowrap;">Bắt đầu:</span>
                   <input type="date" min="2024-01-01" max="2030-12-31" value="${s.startDate || ''}" onchange="setStudentStudyDates('${s.id}', 'startDate', this.value)" style="width:118px; padding:2px 4px; font-size:10.5px; border-radius:4px;" />
@@ -4220,8 +4372,8 @@
       document.getElementById("pageTitle").textContent = appConfig.companyTitle || "TCE ĐÀO TẠO";
       document.getElementById("brandSubtitle").textContent = appConfig.companySubtitle;
 
-      const resolvedLogoUrl = (window.location.protocol !== "file:" && appConfig.logoDataUrl && (appConfig.logoDataUrl.includes("brain/") || appConfig.logoDataUrl === "./logo.jpg"))
-        ? DEFAULT_LOGO_SVG
+      const resolvedLogoUrl = (window.location.protocol !== "file:" && (!appConfig.logoDataUrl || appConfig.logoDataUrl.includes("brain/") || appConfig.logoDataUrl.startsWith("data:image/svg+xml")))
+        ? "./logo.jpg"
         : (appConfig.logoDataUrl || DEFAULT_LOGO_PATH);
 
       const logoImg = document.getElementById("headerLogoImg");
