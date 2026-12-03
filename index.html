@@ -1140,6 +1140,87 @@
       border-color: #334766 !important;
     }
 
+    .staff-mini-chip {
+      display: inline-block;
+      font-size: 10.5px;
+      padding: 2px 5px;
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      margin-right: 3px;
+      margin-bottom: 3px;
+    }
+
+    .staff-mini-chip-topik {
+      display: inline-block;
+      font-size: 10.5px;
+      padding: 2px 5px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      border-radius: 5px;
+      margin-right: 3px;
+      margin-bottom: 3px;
+    }
+
+    .staff-badge-ok {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    body.dark-mode .staff-mini-chip {
+      background: #1e293b !important;
+      color: #f1f5f9 !important;
+      border-color: #3b4f6e !important;
+    }
+
+    body.dark-mode .staff-mini-chip-topik {
+      background: rgba(59, 130, 246, 0.22) !important;
+      color: #bfdbfe !important;
+      border-color: rgba(96, 165, 250, 0.45) !important;
+    }
+
+    body.dark-mode .staff-badge-ok {
+      background: #243247 !important;
+      color: #e2e8f0 !important;
+      border-color: #475569 !important;
+    }
+
+    body.dark-mode .rank-xuatsac,
+    body.dark-mode .topik-2 {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    body.dark-mode .rank-tot,
+    body.dark-mode .topik-1 {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.45);
+    }
+
+    body.dark-mode .rank-kha {
+      background: rgba(14, 165, 233, 0.22);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    body.dark-mode .rank-trungbinh {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    body.dark-mode .rank-yeu,
+    body.dark-mode .topik-fail {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
     @media print {
       header, .role-nav-wrap, .week-bar, .pin-banner, .btn-group, .class-quick-actions, .quick-day-bar, .rubric-details, .mobile-scroll-hint, .modal-backdrop, .tce-toast {
         display: none !important;
@@ -4231,24 +4312,24 @@
         if (filterMode === "WARNING" && !sum.needsWarning) return;
         if (filterMode === "PRAISE" && !sum.isPraise) return;
 
-        let badgeHtml = `<span class="alert-badge" style="background:#f1f5f9; color:#475569;">Đạt tiến độ</span>`;
+        let badgeHtml = `<span class="alert-badge staff-badge-ok">Đạt tiến độ</span>`;
         if (sum.needsWarning) badgeHtml = `<span class="alert-badge alert-danger">⚠️ BỊ NHẮC NHỞ</span>`;
         else if (sum.isPraise) badgeHtml = `<span class="alert-badge alert-praise">🏆 TUYÊN DƯƠNG</span>`;
 
         const mini10SessionsHtml = sum.dayBreakdown.map(d => `
-          <span style="display:inline-block; font-size:10px; padding:2px 4px; background:#f8fafc; border:1px solid var(--border); border-radius:4px; margin-right:2px; margin-bottom:2px;">
+          <span class="staff-mini-chip">
             <strong>${d.shortLabel}:</strong> S(${statusShortIcon(d.sang.status)}) C(${statusShortIcon(d.chieu.status)})
           </span>
         `).join("");
 
         const miniScoresHtml = sum.dayBreakdown.map(d =>
-          `<span style="display:inline-block; font-size:10.5px; padding:2px 4px; background:#f8fafc; border:1px solid var(--border); border-radius:4px; margin-right:2px;">
+          `<span class="staff-mini-chip">
             <strong>${d.shortLabel}:</strong> ${d.dailyScore !== "" ? d.dailyScore : "--"}
           </span>`
         ).join("");
 
         const miniTopikHtml = sum.dayBreakdown.map(d =>
-          `<span style="display:inline-block; font-size:10.5px; padding:2px 4px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; margin-right:2px;">
+          `<span class="staff-mini-chip-topik">
             <strong>${d.shortLabel}:</strong> ${d.topikScore !== "" ? d.topikScore : "--"}
           </span>`
         ).join("");
