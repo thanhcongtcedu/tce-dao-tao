@@ -1477,7 +1477,7 @@
     </div>
   </header>
 
-  <!-- THANH CHỌN 4 PHÂN QUYỀN -->
+  <!-- THANH CHỌN 3 PHÂN QUYỀN -->
   <div class="role-nav-wrap">
     <div class="role-nav">
       <div class="role-tabs">
@@ -1487,16 +1487,13 @@
         <button class="role-tab" id="tabBtn_teacher" onclick="trySwitchRole('teacher')">
           👩‍🏫 2. Giáo Viên <span id="lockIcon_teacher">🔒</span>
         </button>
-        <button class="role-tab active" id="tabBtn_student" onclick="trySwitchRole('student')">
-          📱 3. Học Sinh (Điểm danh)
-        </button>
         <button class="role-tab" id="tabBtn_staff" onclick="trySwitchRole('staff')">
-          📢 4. Quản Lý Đào Tạo <span id="lockIcon_staff">🔒</span>
+          📢 3. Quản Lý Đào Tạo <span id="lockIcon_staff">🔒</span>
           <span class="role-badge-count" id="staffAlertBadge">0</span>
         </button>
       </div>
       <div style="font-size: 12.5px; color: var(--muted);">
-        Quyền đang mở: <strong id="currentRoleLabel" style="color:var(--primary)">Học Sinh</strong><span id="topPinWrap" style="display:none;"> | Mã PIN Ca học: <strong id="topPinLabel" style="color:var(--primary)">2608</strong></span>
+        Quyền đang mở: <strong id="currentRoleLabel" style="color:var(--primary)">Chưa đăng nhập</strong>
       </div>
     </div>
   </div>
@@ -1633,17 +1630,6 @@
     <!-- VAI TRÒ 2: GIÁO VIÊN - 10 BUỔI ĐD + 5 BUỔI ĐIỂM KT + 5 BUỔI THI THỬ TOPIK -->
     <!-- ========================================================================= -->
     <section class="role-view" id="view_teacher">
-      <div class="pin-banner">
-        <div>
-          <div style="font-weight:700; font-size:14px; color:var(--primary-dark);">📱 Mã PIN Điểm Danh Điện Thoại Cho Học Sinh (Mỗi ĐT chỉ điểm danh được 1 HS)</div>
-          <div style="font-size:12px; color:var(--muted);">Tổng kết chuyên cần 10 buổi/tuần (Sáng &amp; Chiều từ Thứ 2 đến Thứ 6) • Điểm KT 5 buổi • Điểm Thi thử TOPIK 5 buổi</div>
-        </div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span class="pin-code-display" id="teacherPinDisplay">2608</span>
-          <button class="btn-outline" onclick="regeneratePin()">🔄 Đổi mã PIN</button>
-        </div>
-      </div>
-
       <div class="card">
         <div class="card-header">
           <div class="card-title">👩‍🏫 Quản Lý Đào Tạo: Điểm Danh 10 Buổi, Điểm Kiểm Tra 5 Buổi (T2–T6) &amp; Điểm Thi Thử TOPIK 5 Buổi (T2–T6)</div>
@@ -1745,81 +1731,31 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- VAI TRÒ 3: HỌC SINH - ĐIỂM DANH ĐT & XEM TỔNG KẾT 10 BUỔI + TOPIK 5 BUỔI  -->
+    <!-- MÀN HÌNH CHỜ ĐĂNG NHẬP PHÂN QUYỀN (KHI CHƯA MỞ KHÓA)                      -->
     <!-- ========================================================================= -->
-    <section class="role-view active" id="view_student">
-      <div class="phone-frame">
-        <div class="phone-notch"></div>
-        <div class="student-hero-banner">
-          <div class="logo-pill">
-            <img id="mobileLogoImg" alt="THÀNH CÔNG" style="max-height:36px; object-fit:contain; display:none;" />
-          </div>
-          <h2 style="font-size:16.5px; font-weight:800; color:#ffffff; margin-bottom:3px;">📱 Điểm Danh Học Viên TCE Đào Tạo</h2>
-          <p style="font-size:11.5px; color:rgba(255,255,255,0.88);" id="mobileDateSessionLabel"></p>
-        </div>
-
-        <!-- THÔNG BÁO KHÓA ĐỊNH DANH 1 ĐIỆN THOẠI = 1 HỌC SINH -->
-        <div class="device-lock-box" id="deviceLockBanner"></div>
-
-        <div style="margin-bottom:10px;">
-          <label>1. Lớp học của em</label>
-          <select id="mobileClassSelect" onchange="populateMobileStudents()"></select>
-        </div>
-
-        <div style="margin-bottom:10px;">
-          <label>2. Họ tên &amp; Mã học sinh (Khóa cố định trên điện thoại này sau khi điểm danh)</label>
-          <select id="mobileStudentSelect" onchange="renderMobileStudentCard()"></select>
-        </div>
-
-        <div class="mobile-date-session-grid">
-          <div>
-            <label>3. Chọn Ngày (T2 – T6)</label>
-            <select id="mobileDaySelect" onchange="syncSelectedDayFromMobile()"></select>
-          </div>
-          <div>
-            <label>4. Chọn Buổi (Sáng / Chiều)</label>
-            <select id="mobileSessionSelect" onchange="renderMobileStudentCard()">
-              <option value="SANG">Ca Sáng (08:00 - 11:30)</option>
-              <option value="CHIEU">Ca Chiều (13:30 - 17:00)</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="margin-bottom:10px;">
-          <label>5. Nhập Mã PIN Ca học do Giáo viên cung cấp</label>
-          <input type="text" inputmode="numeric" maxlength="4" id="mobilePinInput" placeholder="Nhập mã PIN 4 số..." style="font-size:16px; font-weight:700; text-align:center; letter-spacing:4px;" />
-        </div>
-
-        <div style="margin-bottom:12px;">
-          <label>6. Ghi chú (nếu xin đi muộn hoặc xin nghỉ có phép)</label>
-          <input type="text" id="mobileReasonInput" placeholder="VD: Em có mặt đúng giờ / Xin phép muộn 10p..." />
-        </div>
-
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
-          <button class="btn-success" style="justify-content:center; padding:11px;" onclick="submitMobileCheckin('present')">
-            ✅ Điểm Danh Có Mặt
+    <section class="role-view active" id="view_locked">
+      <div class="card" style="max-width:680px; margin:20px auto; text-align:center; padding:34px 24px;">
+        <div style="font-size:42px; margin-bottom:10px;">🏫</div>
+        <h2 style="font-size:20px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">Hệ Thống Quản Lý Đào Tạo TCE</h2>
+        <p style="font-size:13.5px; color:var(--muted); margin-bottom:22px;">
+          Vui lòng chọn phân quyền bên dưới để đăng nhập vào hệ thống điểm danh 10 buổi, điểm Kiểm tra 5 buổi &amp; Thi thử TOPIK 5 buổi.
+        </p>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:12px;">
+          <button class="btn-primary" style="justify-content:center; padding:14px 16px; font-size:14px; border-radius:12px;" onclick="trySwitchRole('director')">
+            👔 1. Giám Đốc
           </button>
-          <button class="btn-warning" style="justify-content:center; padding:11px;" onclick="submitMobileCheckin('late')">
-            ⏰ Báo Đi Muộn
+          <button class="btn-success" style="justify-content:center; padding:14px 16px; font-size:14px; border-radius:12px;" onclick="trySwitchRole('teacher')">
+            👩‍🏫 2. Giáo Viên
           </button>
-        </div>
-        <button class="btn-outline" style="width:100%; justify-content:center; margin-bottom:14px;" onclick="submitMobileCheckin('excused')">
-          📝 Gửi Đơn Xin Nghỉ Có Phép
-        </button>
-
-        <!-- HỘP KẾT QUẢ TỔNG KẾT 10 BUỔI, ĐTB KT 5 BUỔI & ĐTB TOPIK 5 BUỔI TRÊN ĐIỆN THOẠI -->
-        <div id="mobileStudentStatusBox"></div>
-
-        <div style="text-align:center; margin-top:12px;">
-          <button class="btn-outline" style="font-size:11px; color:var(--muted);" onclick="requestProtectedAction('teacher', resetDeviceStudentBinding)">
-            🔑 Giáo viên mở khóa đổi thiết bị ĐT (Cần mật khẩu GV)
+          <button class="btn-zalo" style="justify-content:center; padding:14px 16px; font-size:14px; border-radius:12px;" onclick="trySwitchRole('staff')">
+            📢 3. Quản Lý Đào Tạo
           </button>
         </div>
       </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- VAI TRÒ 4: QUẢN LÝ ĐÀO TẠO (TỔNG KẾT 10 BUỔI + 5 BUỔI TOPIK & GỬI ZALO)    -->
+    <!-- VAI TRÒ 3: QUẢN LÝ ĐÀO TẠO (TỔNG KẾT 10 BUỔI + 5 BUỔI TOPIK & GỬI ZALO)    -->
     <!-- ========================================================================= -->
     <section class="role-view" id="view_staff">
       <div class="card">
@@ -2201,8 +2137,8 @@
     let boundDeviceStudent = JSON.parse(localStorage.getItem("tce_bound_device_student")) || null;
     let studentDeviceRegistry = JSON.parse(localStorage.getItem("tce_student_device_map")) || {};
 
-    let unlockedRoles = { director: false, teacher: false, student: true, staff: false };
-    let activeRole = "student";
+    let unlockedRoles = { director: false, teacher: false, staff: false };
+    let activeRole = "locked";
     let pendingRoleTarget = null;
     let pendingCallback = null;
 
@@ -3429,11 +3365,11 @@
       if (role === "director") return "Giám Đốc";
       if (role === "teacher") return "Giáo Viên";
       if (role === "staff") return "Quản Lý Đào Tạo";
-      return "Học Sinh";
+      return "Chưa đăng nhập";
     }
 
     function trySwitchRole(roleName) {
-      if (roleName === "student" || unlockedRoles[roleName]) {
+      if (roleName === "locked" || unlockedRoles[roleName]) {
         activateRoleView(roleName);
         return;
       }
@@ -3486,10 +3422,10 @@
     }
 
     function lockAllRoles() {
-      unlockedRoles = { director: false, teacher: false, student: true, staff: false };
+      unlockedRoles = { director: false, teacher: false, staff: false };
       updateLockIcons();
-      activateRoleView("student");
-      alert("🔒 Đã khóa toàn bộ phân quyền Giám đốc, Giáo viên và Quản lý đào tạo.");
+      activateRoleView("locked");
+      showToast("🔒 Đã khóa toàn bộ phân quyền Giám đốc, Giáo viên và Quản lý đào tạo.");
     }
 
     function updateLockIcons() {
@@ -3501,9 +3437,11 @@
 
     function activateRoleView(roleName) {
       activeRole = roleName;
-      ["director", "teacher", "student", "staff"].forEach(r => {
-        document.getElementById(`view_${r}`).classList.toggle("active", r === roleName);
-        document.getElementById(`tabBtn_${r}`).classList.toggle("active", r === roleName);
+      ["locked", "director", "teacher", "staff"].forEach(r => {
+        const vEl = document.getElementById(`view_${r}`);
+        if (vEl) vEl.classList.toggle("active", r === roleName);
+        const tEl = document.getElementById(`tabBtn_${r}`);
+        if (tEl) tEl.classList.toggle("active", r === roleName);
       });
       document.getElementById("currentRoleLabel").textContent = getRoleDisplayName(roleName);
       refreshAllViews();
@@ -4794,19 +4732,8 @@
 
     function refreshAllViews() {
       renderWeekHeaderBar();
-      const days = getCurrentWeekDays();
-
-      document.getElementById("topPinLabel").textContent = currentPin;
-      const topPinWrap = document.getElementById("topPinWrap");
-      if (topPinWrap) {
-        topPinWrap.style.display = (unlockedRoles.director || unlockedRoles.teacher) ? "inline" : "none";
-      }
-      document.getElementById("teacherPinDisplay").textContent = currentPin;
-      document.getElementById("mobileDateSessionLabel").textContent = `Tuần ${days[0].vnDate} – ${days[4].vnDate} (Tổng kết 10 buổi Sáng & Chiều)`;
-
       renderDirectorDashboard();
       renderTeacherTable();
-      populateMobileStudents();
       renderStaffPortal();
     }
 
