@@ -1564,6 +1564,18 @@
     <!-- VAI TRÒ 1: GIÁM ĐỐC (Mật khẩu: thanhtan123)                               -->
     <!-- ========================================================================= -->
     <section class="role-view" id="view_director">
+      <div class="card" style="padding:12px 16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-weight:800; font-size:13.5px; color:var(--primary-dark);">📊 Chế độ tổng kết Giám Đốc:</span>
+          <div class="day-pills">
+            <button class="day-pill active" id="dirPeriodBtn_week" onclick="setDirectorPeriodMode('week')">📅 Theo Tuần</button>
+            <button class="day-pill" id="dirPeriodBtn_month" onclick="setDirectorPeriodMode('month')">🗓️ Theo Tháng</button>
+            <button class="day-pill" id="dirPeriodBtn_year" onclick="setDirectorPeriodMode('year')">📈 Theo Năm</button>
+          </div>
+        </div>
+        <div id="directorPeriodBadge" style="font-size:12.5px; font-weight:700; color:var(--primary); background:var(--primary-light); border:1px solid var(--border); padding:5px 12px; border-radius:999px;"></div>
+      </div>
+
       <div class="stats-grid">
         <div class="stat-box">
           <div class="label">TỔNG HỌC SINH TCE ĐÀO TẠO</div>
@@ -1571,35 +1583,40 @@
           <div class="sub">Trên toàn bộ các lớp</div>
         </div>
         <div class="stat-box stat-present">
-          <div class="label">TỔNG KẾT CHUYÊN CẦN (10 BUỔI)</div>
+          <div class="label" id="dirAttendanceLabel">TỔNG KẾT CHUYÊN CẦN (TUẦN)</div>
           <div class="value" id="dirWeeklyAttendanceRate" style="color: var(--success)">100%</div>
-          <div class="sub" id="dirWeeklyAttendanceSub">Tổng số buổi có mặt / 10 buổi</div>
+          <div class="sub" id="dirWeeklyAttendanceSub">Tổng số buổi có mặt / buổi đã học</div>
         </div>
         <div class="stat-box stat-score">
-          <div class="label">ĐTB KIỂM TRA 5 BUỔI</div>
+          <div class="label">ĐTB KIỂM TRA</div>
           <div class="value" id="dirAvgScore" style="color: var(--purple)">--</div>
-          <div class="sub">Thang điểm 100</div>
+          <div class="sub">Thang điểm 100 (theo kỳ đang xem)</div>
         </div>
         <div class="stat-box stat-excused">
-          <div class="label">ĐTB THI THỬ TOPIK 5 BUỔI</div>
-          <div class="value" id="dirTopikSummary" style="color: var(--info)">0 / 0</div>
+          <div class="label">ĐTB THI THỬ TOPIK</div>
+          <div class="value" id="dirTopikSummary" style="color: var(--info)">T2: 0 | T1: 0</div>
           <div class="sub">TOPIK 1 (80-139) • TOPIK 2 (140-200)</div>
         </div>
+        <div class="stat-box stat-score">
+          <div class="label">🎯 TOPIK THẬT (HỘI ĐỒNG)</div>
+          <div class="value" id="dirOfficialTopikSummary" style="color: var(--primary)">0 ĐK • 0 Đạt</div>
+          <div class="sub">Học viên đăng ký &amp; đạt TOPIK thật</div>
+        </div>
         <div class="stat-box stat-unexcused">
-          <div class="label">HỌC SINH BỊ NHẮC NHỞ TUẦN</div>
+          <div class="label">HỌC SINH BỊ NHẮC NHỞ</div>
           <div class="value" id="dirWarningCount" style="color: var(--danger)">0</div>
-          <div class="sub">Vắng/Muộn / ĐTB &le; 69 / ĐTB TOPIK &lt; 80</div>
+          <div class="sub">Vắng/Muộn / ĐTB &le; 69 / TOPIK &lt; 80</div>
         </div>
         <div class="stat-box stat-present">
-          <div class="label">HỌC SINH TUYÊN DƯƠNG TUẦN</div>
+          <div class="label">HỌC SINH TUYÊN DƯƠNG</div>
           <div class="value" id="dirPraiseCount" style="color: var(--success)">0</div>
-          <div class="sub">Đủ 10/10 buổi &amp; ĐTB 86–100 / TOPIK 2</div>
+          <div class="sub">Đủ chuyên cần &amp; ĐTB 86–100 / TOPIK 2</div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📊 Báo Cáo Tổng Kết 10 Buổi Điểm Danh, ĐTB Kiểm Tra 5 Buổi &amp; ĐTB Thi Thử TOPIK 5 Buổi (Giám Đốc)</div>
+          <div class="card-title" id="directorTableTitle">📊 Báo Cáo Tổng Kết Điểm Danh, ĐTB Kiểm Tra &amp; TOPIK (Giám Đốc)</div>
           <div class="btn-group">
             <button class="btn-outline" onclick="quickAddClass()">➕ Thêm Lớp mới</button>
             <button class="btn-outline" onclick="openSettingsModal()">⚙️ Quản lý Lớp &amp; Hệ thống</button>
@@ -1613,10 +1630,11 @@
                 <th>STT</th>
                 <th>Lớp Đào Tạo (Đổi tên / Xóa)</th>
                 <th>Sĩ số</th>
-                <th>Tổng kết Điểm danh (10 buổi/HS)</th>
-                <th>ĐTB Kiểm tra (5 buổi)</th>
-                <th>ĐTB Thi thử TOPIK (5 buổi)</th>
-                <th>Tiến độ Bài học Tuần</th>
+                <th>Tổng kết Điểm danh</th>
+                <th>ĐTB Kiểm tra</th>
+                <th>Thi thử TOPIK</th>
+                <th>TOPIK Thật (HĐ)</th>
+                <th>Tiến độ Bài học</th>
                 <th>Cần nhắc nhở</th>
                 <th>Tuyên dương</th>
                 <th>Thao tác Lớp</th>
@@ -1911,6 +1929,26 @@
           <input type="date" id="newStudentEndDate" min="2024-01-01" max="2030-12-31" />
         </div>
       </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom: 10px;">
+        <div>
+          <label>🎯 Ngày thi TOPIK thật (Hội đồng)</label>
+          <input type="date" id="newStudentOfficialTopikDate" min="2024-01-01" max="2030-12-31" />
+        </div>
+        <div>
+          <label>🏆 Kết quả TOPIK thật</label>
+          <select id="newStudentOfficialTopikResult">
+            <option value="">Chưa đăng ký</option>
+            <option value="Đã đăng ký (Chờ KQ)">Đã đăng ký (Chờ KQ)</option>
+            <option value="Đạt TOPIK 1 (Cấp 1)">Đạt TOPIK 1 (Cấp 1)</option>
+            <option value="Đạt TOPIK 1 (Cấp 2)">Đạt TOPIK 1 (Cấp 2)</option>
+            <option value="Đạt TOPIK 2 (Cấp 3)">Đạt TOPIK 2 (Cấp 3)</option>
+            <option value="Đạt TOPIK 2 (Cấp 4)">Đạt TOPIK 2 (Cấp 4)</option>
+            <option value="Đạt TOPIK 2 (Cấp 5)">Đạt TOPIK 2 (Cấp 5)</option>
+            <option value="Đạt TOPIK 2 (Cấp 6)">Đạt TOPIK 2 (Cấp 6)</option>
+            <option value="Chưa đạt">Chưa đạt</option>
+          </select>
+        </div>
+      </div>
       <div class="btn-group" style="justify-content: flex-end; margin-top: 16px;">
         <button class="btn-outline" onclick="closeAddStudentModal()">Hủy</button>
         <button class="btn-primary" onclick="addStudent()">Lưu học sinh</button>
@@ -1975,7 +2013,7 @@
         <label>Số điện thoại Zalo Phụ huynh</label>
         <input type="text" id="editStudentContact" />
       </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:14px;">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
         <div>
           <label>Ngày bắt đầu học</label>
           <input type="date" id="editStudentStartDate" min="2024-01-01" max="2030-12-31" />
@@ -1983,6 +2021,26 @@
         <div>
           <label>Ngày kết thúc học</label>
           <input type="date" id="editStudentEndDate" min="2024-01-01" max="2030-12-31" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:14px;">
+        <div>
+          <label>🎯 Ngày thi TOPIK thật (Hội đồng)</label>
+          <input type="date" id="editStudentOfficialTopikDate" min="2024-01-01" max="2030-12-31" />
+        </div>
+        <div>
+          <label>🏆 Kết quả TOPIK thật</label>
+          <select id="editStudentOfficialTopikResult">
+            <option value="">Chưa đăng ký</option>
+            <option value="Đã đăng ký (Chờ KQ)">Đã đăng ký (Chờ KQ)</option>
+            <option value="Đạt TOPIK 1 (Cấp 1)">Đạt TOPIK 1 (Cấp 1)</option>
+            <option value="Đạt TOPIK 1 (Cấp 2)">Đạt TOPIK 1 (Cấp 2)</option>
+            <option value="Đạt TOPIK 2 (Cấp 3)">Đạt TOPIK 2 (Cấp 3)</option>
+            <option value="Đạt TOPIK 2 (Cấp 4)">Đạt TOPIK 2 (Cấp 4)</option>
+            <option value="Đạt TOPIK 2 (Cấp 5)">Đạt TOPIK 2 (Cấp 5)</option>
+            <option value="Đạt TOPIK 2 (Cấp 6)">Đạt TOPIK 2 (Cấp 6)</option>
+            <option value="Chưa đạt">Chưa đạt</option>
+          </select>
         </div>
       </div>
       <div class="btn-group" style="justify-content:flex-end;">
@@ -2944,6 +3002,220 @@
       return getClassHolidayStatus(student.classId, isoDate);
     }
 
+    const OFFICIAL_TOPIK_OPTIONS = [
+      "",
+      "Đã đăng ký (Chờ KQ)",
+      "Đạt TOPIK 1 (Cấp 1)",
+      "Đạt TOPIK 1 (Cấp 2)",
+      "Đạt TOPIK 2 (Cấp 3)",
+      "Đạt TOPIK 2 (Cấp 4)",
+      "Đạt TOPIK 2 (Cấp 5)",
+      "Đạt TOPIK 2 (Cấp 6)",
+      "Chưa đạt"
+    ];
+
+    let directorPeriodMode = "week"; // "week" | "month" | "year"
+
+    function setDirectorPeriodMode(mode) {
+      directorPeriodMode = mode;
+      ["week", "month", "year"].forEach(m => {
+        const btn = document.getElementById(`dirPeriodBtn_${m}`);
+        if (btn) btn.classList.toggle("active", m === mode);
+      });
+      renderDirectorDashboard();
+    }
+
+    function setStudentOfficialTopik(studentId, field, val) {
+      const s = students.find(x => x.id === studentId);
+      if (!s) return;
+      s[field] = val || "";
+      saveState();
+      refreshAllViews();
+      showToast(`🎯 Đã cập nhật thông tin thi TOPIK thật cho "${s.name}"!`);
+    }
+
+    function isOfficialTopikPassed(resStr) {
+      return typeof resStr === "string" && resStr.startsWith("Đạt TOPIK");
+    }
+
+    function isOfficialTopikRegistered(s) {
+      return !!(s && ((s.officialTopikDate && s.officialTopikDate.trim()) || (s.officialTopikResult && s.officialTopikResult.trim())));
+    }
+
+    function getOfficialTopikBadgeHtml(s) {
+      if (!isOfficialTopikRegistered(s)) return "";
+      const dateTxt = s.officialTopikDate ? formatIsoToVNDate(s.officialTopikDate) : "";
+      const resTxt = s.officialTopikResult || "Đã đăng ký";
+      let cls = "topik-1";
+      if (resTxt.includes("TOPIK 2")) cls = "topik-2";
+      else if (resTxt === "Chưa đạt") cls = "topik-fail";
+      else if (resTxt.includes("Chờ")) cls = "rank-trungbinh";
+      return `<span class="rank-badge ${cls}" style="display:inline-block; margin-top:3px;">🎯 TOPIK thật: ${resTxt}${dateTxt ? ` (${dateTxt})` : ""}</span>`;
+    }
+
+    function isDateWithinStudentStudyRange(student, isoDate) {
+      if (!student) return true;
+      if (student.startDate && isoDate < student.startDate) return false;
+      if (student.endDate && isoDate > student.endDate) return false;
+      return true;
+    }
+
+    // TỔNG HỢP DỮ LIỆU HỌC VIÊN THEO KỲ GIÁM ĐỐC CHỌN: TUẦN / THÁNG / NĂM (CHUẨN TỪ NGÀY BẮT ĐẦU -> KẾT THÚC)
+    function evaluateStudentPeriodSummary(student, mode = "week") {
+      if (mode === "week") {
+        return evaluateStudentWeeklySummary(student);
+      }
+
+      const anchor = selectedAnchorDate || getTodayDateOnly();
+      const targetYear = anchor.getFullYear();
+      const targetMonth = anchor.getMonth(); // 0..11
+      const classId = student.classId;
+      const todayIso = formatDateISO(getTodayDateOnly());
+
+      const rangeStart = mode === "month"
+        ? new Date(targetYear, targetMonth, 1)
+        : new Date(targetYear, 0, 1);
+      const rangeEnd = mode === "month"
+        ? new Date(targetYear, targetMonth + 1, 0)
+        : new Date(targetYear, 11, 31);
+
+      let presentSessions = 0;
+      let lateSessions = 0;
+      let excusedSessions = 0;
+      let unexcusedSessions = 0;
+      let offSessions = 0;
+      let pendingSessions = 0;
+      let activeSessions = 0;
+
+      let scoreSum = 0, scoreCount = 0;
+      let topikSum = 0, topikCount = 0;
+      const visitedWeeks = new Set();
+
+      for (let dt = new Date(rangeStart); dt <= rangeEnd; dt.setDate(dt.getDate() + 1)) {
+        const wd = dt.getDay();
+        if (wd === 0 || wd === 6) continue; // Chỉ tính Thứ 2 – Thứ 6
+        const iso = formatDateISO(dt);
+
+        // Chỉ lấy dữ liệu nằm trong khoảng Ngày bắt đầu -> Ngày kết thúc học của học viên
+        if (!isDateWithinStudentStudyRange(student, iso)) continue;
+
+        const daySched = getStudentDayScheduleStatus(student, iso);
+        SESSION_LIST.forEach(ses => {
+          const dsKey = getDaySessionRecordKey(iso, classId, ses.id);
+          const rec = attendanceRecords[dsKey]?.[student.id];
+          if (daySched.isOff) {
+            offSessions++;
+            return;
+          }
+          if (!rec) {
+            pendingSessions++;
+            return;
+          }
+          let st = rec.status || "pending";
+          if (iso > todayIso && st === "present" && !rec.manual && !rec.checkInTime && !rec.note) {
+            st = "pending";
+          }
+          if (st === "off") offSessions++;
+          else if (st === "pending") pendingSessions++;
+          else {
+            activeSessions++;
+            if (st === "present") presentSessions++;
+            else if (st === "late") lateSessions++;
+            else if (st === "excused") excusedSessions++;
+            else if (st === "unexcused") unexcusedSessions++;
+          }
+        });
+
+        // Lấy điểm kiểm tra & điểm thi thử TOPIK của đúng ngày này trong tuần tương ứng
+        const mon = getMondayOfDate(dt);
+        const monIso = formatDateISO(mon);
+        const wKey = `${monIso}__${classId}`;
+        const dIdx = wd - 1; // 0..4
+        const wEval = weeklyEvaluations[wKey]?.[student.id];
+        if (wEval) {
+          const scRaw = wEval.dailyScores?.[dIdx];
+          if (scRaw !== "" && scRaw !== null && scRaw !== undefined && !isNaN(parseFloat(scRaw))) {
+            scoreSum += parseFloat(scRaw);
+            scoreCount++;
+          }
+          const tpRaw = wEval.topikScores?.[dIdx];
+          if (tpRaw !== "" && tpRaw !== null && tpRaw !== undefined && !isNaN(parseFloat(tpRaw))) {
+            topikSum += parseFloat(tpRaw);
+            topikCount++;
+          }
+        }
+        visitedWeeks.add(wKey);
+      }
+
+      const totalSessions = activeSessions;
+      const attendanceRate = activeSessions > 0 ? Math.round((presentSessions / activeSessions) * 100) : 100;
+      const avgScore = scoreCount > 0 ? Number((scoreSum / scoreCount).toFixed(1)) : null;
+      const rankInfo = classifyWeeklyAverageScore(avgScore);
+      const avgTopikScore = topikCount > 0 ? Number((topikSum / topikCount).toFixed(1)) : null;
+      const topikInfo = classifyTopikAverageScore(avgTopikScore);
+
+      const reasonsWarning = [];
+      let isAttendanceBad = false;
+      let isScoreBad = false;
+      let isTopikBad = false;
+      let isPraise = false;
+
+      if (unexcusedSessions > 0) {
+        isAttendanceBad = true;
+        reasonsWarning.push(`Nghỉ không phép ${unexcusedSessions}/${totalSessions} buổi`);
+      }
+      if (lateSessions > 0) {
+        isAttendanceBad = true;
+        reasonsWarning.push(`Đi muộn ${lateSessions}/${totalSessions} buổi`);
+      }
+      if (activeSessions > 0 && attendanceRate < 80 && !isAttendanceBad) {
+        isAttendanceBad = true;
+        reasonsWarning.push(`Chuyên cần thấp (${presentSessions}/${totalSessions} buổi)`);
+      }
+
+      const fullAttendance = activeSessions > 0 && presentSessions === activeSessions && unexcusedSessions === 0 && lateSessions === 0;
+
+      if (avgScore !== null) {
+        if (avgScore <= 50) {
+          isScoreBad = true;
+          reasonsWarning.push(`ĐTB KT kém (${avgScore} điểm - Yếu)`);
+        } else if (avgScore <= 69) {
+          isScoreBad = true;
+          reasonsWarning.push(`ĐTB KT mức Trung bình (${avgScore} điểm)`);
+        } else if (avgScore >= 86 && fullAttendance) {
+          isPraise = true;
+        }
+      }
+
+      if (topikInfo.hasScore) {
+        if (!topikInfo.isPass) {
+          isTopikBad = true;
+          reasonsWarning.push(`ĐTB Thi thử TOPIK chưa đạt (${topikInfo.score}/200đ < 80)`);
+        } else if (topikInfo.tier === 2 && fullAttendance && !isScoreBad) {
+          isPraise = true;
+        }
+      }
+
+      const needsWarning = isAttendanceBad || isScoreBad || isTopikBad;
+      return {
+        presentSessions,
+        lateSessions,
+        excusedSessions,
+        unexcusedSessions,
+        offSessions,
+        pendingSessions,
+        totalSessions,
+        attendanceRate,
+        avgScore,
+        rankInfo,
+        avgTopikScore,
+        topikInfo,
+        needsWarning,
+        isPraise: !needsWarning && isPraise,
+        reasonsWarning
+      };
+    }
+
     function setStudentStudyDates(studentId, field, val) {
       const s = students.find(x => x.id === studentId);
       if (!s) return;
@@ -2998,16 +3270,17 @@
 
       days.forEach((d, dIdx) => {
         const daySched = getStudentDayScheduleStatus(student, d.iso);
+        const inStudyRange = isDateWithinStudentStudyRange(student, d.iso);
         const scRaw = wEval.dailyScores?.[dIdx] ?? "";
         const numSc = parseFloat(scRaw);
-        if (!isNaN(numSc)) {
+        if (inStudyRange && !isNaN(numSc)) {
           scoreSum += numSc;
           scoreCount++;
         }
 
         const tpRaw = wEval.topikScores?.[dIdx] ?? "";
         const numTp = parseFloat(tpRaw);
-        if (!isNaN(numTp)) {
+        if (inStudyRange && !isNaN(numTp)) {
           topikSum += numTp;
           topikCount++;
         }
@@ -3204,7 +3477,12 @@
         ? `✅ Chuyên cần: ${sum.presentSessions}/${sum.totalSessions} buổi đã học (${sum.attendanceRate}%)${shortAttExtra}`
         : `⏳ Chuyên cần: Chưa học buổi nào${shortAttExtra}`);
       lines.push(`📝 ĐTB Kiểm tra: ${ktText}`);
-      lines.push(`🎓 ĐTB TOPIK: ${tpText}`);
+      lines.push(`🎓 ĐTB Thi thử TOPIK: ${tpText}`);
+      if (isOfficialTopikRegistered(s)) {
+        const oDate = s.officialTopikDate ? ` (${formatIsoToVNDate(s.officialTopikDate)})` : "";
+        const oRes = s.officialTopikResult || "Đã đăng ký";
+        lines.push(`🏅 Thi TOPIK thật (Hội đồng): ${oRes}${oDate}`);
+      }
       if (sum.wEval.evalComment && sum.wEval.evalComment.trim()) {
         lines.push(`💬 Nhận xét GV: ${sum.wEval.evalComment.trim()}`);
       }
@@ -3582,13 +3860,35 @@
       refreshAllViews();
     }
 
-    // 1. RENDER GIAO DIỆN GIÁM ĐỐC
+    // 1. RENDER GIAO DIỆN GIÁM ĐỐC (HỖ TRỢ TỔNG KẾT THEO TUẦN / THÁNG / NĂM)
     function renderDirectorDashboard() {
+      const anchor = selectedAnchorDate || getTodayDateOnly();
+      const days = getCurrentWeekDays();
+      const isoWeek = getISOWeekInfo(days[0].dateObj);
+
+      let periodTitleText = `Tuần ${isoWeek.weekNo}/${isoWeek.year} (${days[0].vnDate} – ${days[4].vnDate})`;
+      let periodShortLabel = "TUẦN";
+      if (directorPeriodMode === "month") {
+        periodTitleText = `Tháng ${anchor.getMonth() + 1}/${anchor.getFullYear()}`;
+        periodShortLabel = `THÁNG ${anchor.getMonth() + 1}/${anchor.getFullYear()}`;
+      } else if (directorPeriodMode === "year") {
+        periodTitleText = `Cả Năm ${anchor.getFullYear()} (${getCanChiYear(anchor.getFullYear())})`;
+        periodShortLabel = `NĂM ${anchor.getFullYear()}`;
+      }
+
+      const periodBadge = document.getElementById("directorPeriodBadge");
+      if (periodBadge) periodBadge.textContent = `Đang tổng kết: ${periodTitleText}`;
+      const attLabel = document.getElementById("dirAttendanceLabel");
+      if (attLabel) attLabel.textContent = `TỔNG KẾT CHUYÊN CẦN (${periodShortLabel})`;
+      const tblTitle = document.getElementById("directorTableTitle");
+      if (tblTitle) tblTitle.textContent = `📊 Báo Cáo Tổng Kết ${periodTitleText} (Giám Đốc)`;
+
       let totalStudents = students.length;
       let totalStudentSessionsPresent = 0;
       let totalStudentSessionsPossible = 0;
       let scoreSum = 0, scoreCount = 0;
       let totalTopik1 = 0, totalTopik2 = 0;
+      let totalOfficialReg = 0, totalOfficialPass = 0;
       let totalWarnAllClasses = 0, totalPraiseAllClasses = 0;
       let warningListHtml = [];
       let praiseListHtml = [];
@@ -3599,17 +3899,18 @@
       appConfig.classes.forEach((cls, idx) => {
         ensureWeeklyStructuresForClass(cls.id);
         const wKey = getWeekKey(cls.id);
-        const lessonProgress = weeklyClassMeta[wKey]?.lessonProgress || "Đang học theo phân phối chương trình tuần";
+        const lessonProgress = weeklyClassMeta[wKey]?.lessonProgress || "Đang học theo phân phối chương trình";
         const clsStudents = students.filter(s => s.classId === cls.id);
 
         let clsPresentSessions = 0;
         let clsPossible = 0;
         let cScoreSum = 0, cScoreCount = 0;
         let cTopik1 = 0, cTopik2 = 0, cTopikFail = 0;
+        let cOfficialReg = 0, cOfficialPass = 0;
         let cWarn = 0, cPraise = 0;
 
         clsStudents.forEach(s => {
-          const sum = evaluateStudentWeeklySummary(s);
+          const sum = evaluateStudentPeriodSummary(s, directorPeriodMode);
           clsPresentSessions += sum.presentSessions;
           clsPossible += sum.totalSessions;
           totalStudentSessionsPresent += sum.presentSessions;
@@ -3626,6 +3927,15 @@
             else { cTopikFail++; }
           }
 
+          if (isOfficialTopikRegistered(s)) {
+            cOfficialReg++;
+            totalOfficialReg++;
+            if (isOfficialTopikPassed(s.officialTopikResult)) {
+              cOfficialPass++;
+              totalOfficialPass++;
+            }
+          }
+
           if (sum.needsWarning) {
             cWarn++;
             totalWarnAllClasses++;
@@ -3634,7 +3944,8 @@
                 <div style="padding:10px 12px; border:1px solid #fecaca; background:#fef2f2; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                   <div style="min-width:200px; flex:1;">
                     <div style="font-weight:700; color:#991b1b;">⚠️ ${s.name} (${s.code}) - <span style="font-size:12px;">${cls.name}</span></div>
-                    <div style="font-size:12px; color:#7f1d1d; margin-top:2px;">ĐD: <strong>${sum.presentSessions}/${sum.totalSessions} buổi</strong> • ĐTB KT: ${sum.avgScore ?? "--"} (${sum.rankInfo.rank}) • ĐTB TOPIK: ${sum.topikInfo.hasScore ? sum.topikInfo.score + "đ (" + sum.topikInfo.level + ")" : "Chưa thi"}</div>
+                    <div style="font-size:12px; color:#7f1d1d; margin-top:2px;">ĐD: <strong>${sum.presentSessions}/${sum.totalSessions} buổi</strong> • ĐTB KT: ${sum.avgScore ?? "--"} (${sum.rankInfo.rank}) • Thi thử TOPIK: ${sum.topikInfo.hasScore ? sum.topikInfo.score + "đ (" + sum.topikInfo.level + ")" : "Chưa thi"}</div>
+                    ${getOfficialTopikBadgeHtml(s)}
                     <div style="font-size:11.5px; color:#991b1b; margin-top:2px;">Lý do: ${sum.reasonsWarning.join(" • ")}</div>
                   </div>
                   <button class="btn-zalo" style="font-size:12px; white-space:nowrap;" onclick="openZaloReportModal('${s.id}')">💬 Nhắn Zalo PH</button>
@@ -3649,7 +3960,8 @@
                 <div style="padding:10px 12px; border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                   <div style="min-width:200px; flex:1;">
                     <div style="font-weight:700; color:#166534;">🏆 ${s.name} (${s.code}) - <span style="font-size:12px;">${cls.name}</span></div>
-                    <div style="font-size:12px; color:#15803d; margin-top:2px;">Đủ <strong>${sum.presentSessions}/${sum.totalSessions} buổi</strong> • ĐTB KT: ${sum.avgScore ?? "--"} (${sum.rankInfo.rank}) • ĐTB TOPIK: ${sum.topikInfo.hasScore ? sum.topikInfo.score + "đ (" + sum.topikInfo.level + ")" : "--"}</div>
+                    <div style="font-size:12px; color:#15803d; margin-top:2px;">Đủ <strong>${sum.presentSessions}/${sum.totalSessions} buổi</strong> • ĐTB KT: ${sum.avgScore ?? "--"} (${sum.rankInfo.rank}) • Thi thử TOPIK: ${sum.topikInfo.hasScore ? sum.topikInfo.score + "đ (" + sum.topikInfo.level + ")" : "--"}</div>
+                    ${getOfficialTopikBadgeHtml(s)}
                   </div>
                   <button class="btn-zalo" style="font-size:12px; white-space:nowrap;" onclick="openZaloReportModal('${s.id}')">💬 Tuyên dương Zalo</button>
                 </div>
@@ -3668,9 +3980,9 @@
             <td><strong>${cls.name}</strong></td>
             <td>${clsStudents.length} HS</td>
             <td>
-              <strong style="color:var(--success);">${clsRate}%</strong> (${clsPresentSessions}/${clsPossible} buổi)
+              <strong style="color:var(--success);">${clsPossible > 0 ? clsRate + "%" : "Chưa học"}</strong> (${clsPresentSessions}/${clsPossible} buổi)
               <div class="progress-bar-wrap">
-                <div class="progress-bar-fill" style="width:${clsRate}%; background:var(--success);"></div>
+                <div class="progress-bar-fill" style="width:${clsPossible > 0 ? clsRate : 0}%; background:var(--success);"></div>
               </div>
             </td>
             <td>
@@ -3681,6 +3993,10 @@
               <span class="rank-badge topik-2">TOPIK 2: ${cTopik2}</span>
               <span class="rank-badge topik-1">TOPIK 1: ${cTopik1}</span>
               ${cTopikFail > 0 ? `<span class="rank-badge topik-fail">Chưa đạt: ${cTopikFail}</span>` : ""}
+            </td>
+            <td>
+              <span class="rank-badge topik-1">ĐK: ${cOfficialReg}</span>
+              <span class="rank-badge topik-2">Đạt: ${cOfficialPass}</span>
             </td>
             <td style="max-width:190px; font-size:12px;">${lessonProgress}</td>
             <td><span class="alert-badge alert-danger">⚠️ ${cWarn} HS</span></td>
@@ -3698,10 +4014,12 @@
 
       const overallRate = totalStudentSessionsPossible > 0 ? Math.round((totalStudentSessionsPresent / totalStudentSessionsPossible) * 100) : 100;
       document.getElementById("dirTotalStudents").textContent = totalStudents;
-      document.getElementById("dirWeeklyAttendanceRate").textContent = `${overallRate}%`;
-      document.getElementById("dirWeeklyAttendanceSub").textContent = `${totalStudentSessionsPresent}/${totalStudentSessionsPossible} tổng số buổi (10 buổi/HS)`;
+      document.getElementById("dirWeeklyAttendanceRate").textContent = totalStudentSessionsPossible > 0 ? `${overallRate}%` : "--";
+      document.getElementById("dirWeeklyAttendanceSub").textContent = `${totalStudentSessionsPresent}/${totalStudentSessionsPossible} buổi đã học (${periodShortLabel})`;
       document.getElementById("dirAvgScore").textContent = scoreCount > 0 ? (scoreSum / scoreCount).toFixed(1) : "--";
       document.getElementById("dirTopikSummary").textContent = `T2: ${totalTopik2} | T1: ${totalTopik1}`;
+      const offTopikEl = document.getElementById("dirOfficialTopikSummary");
+      if (offTopikEl) offTopikEl.textContent = `${totalOfficialReg} ĐK • ${totalOfficialPass} Đạt`;
       document.getElementById("dirWarningCount").textContent = totalWarnAllClasses;
       document.getElementById("dirPraiseCount").textContent = totalPraiseAllClasses;
       document.getElementById("staffAlertBadge").textContent = totalWarnAllClasses;
@@ -3952,6 +4270,18 @@
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:10.5px;">
                   <span style="color:var(--muted); font-weight:700; white-space:nowrap;">Kết thúc:</span>
                   <input type="date" min="2024-01-01" max="2030-12-31" value="${s.endDate || ''}" onchange="setStudentStudyDates('${s.id}', 'endDate', this.value)" style="width:118px; padding:2px 4px; font-size:10.5px; border-radius:4px;" />
+                </div>
+                <div style="border-top:1px dashed var(--border); margin-top:2px; padding-top:3px; display:flex; flex-direction:column; gap:3px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:10.5px;">
+                    <span style="color:var(--primary); font-weight:700; white-space:nowrap;" title="Ngày thi TOPIK thật do Hội đồng tổ chức">🎯 Thi TOPIK:</span>
+                    <input type="date" min="2024-01-01" max="2030-12-31" value="${s.officialTopikDate || ''}" onchange="setStudentOfficialTopik('${s.id}', 'officialTopikDate', this.value)" style="width:118px; padding:2px 4px; font-size:10.5px; border-radius:4px;" />
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:10.5px;">
+                    <span style="color:var(--primary); font-weight:700; white-space:nowrap;">🏆 KQ thật:</span>
+                    <select onchange="setStudentOfficialTopik('${s.id}', 'officialTopikResult', this.value)" style="width:118px; padding:2px 3px; font-size:10.5px; border-radius:4px;">
+                      ${OFFICIAL_TOPIK_OPTIONS.map(opt => `<option value="${opt}" ${(s.officialTopikResult || "") === opt ? "selected" : ""}>${opt || "Chưa ĐK"}</option>`).join("")}
+                    </select>
+                  </div>
                 </div>
               </div>
               <div>${autoFlagHtml}</div>
@@ -4345,6 +4675,7 @@
               <div style="font-weight:700;">${s.name}</div>
               <div style="font-size:11px; color:var(--primary); font-weight:700;">${clsName}</div>
               ${(s.startDate || s.endDate) ? `<div style="font-size:10.5px; color:var(--info); margin-top:2px;">📆 ${s.startDate ? formatIsoToVNDate(s.startDate) : "..."} → ${s.endDate ? formatIsoToVNDate(s.endDate) : "..."}</div>` : ""}
+              ${getOfficialTopikBadgeHtml(s)}
             </td>
             <td>
               <div>${mini10SessionsHtml}</div>
@@ -4598,18 +4929,22 @@
       const contact = document.getElementById("newStudentContact").value.trim() || "";
       const startDate = document.getElementById("newStudentStartDate")?.value || "";
       const endDate = document.getElementById("newStudentEndDate")?.value || "";
+      const officialTopikDate = document.getElementById("newStudentOfficialTopikDate")?.value || "";
+      const officialTopikResult = document.getElementById("newStudentOfficialTopikResult")?.value || "";
       const classId = document.getElementById("classSelect").value;
       if (!name) return alert("Vui lòng nhập họ và tên học sinh!");
       if (startDate && endDate && endDate < startDate) {
         return alert("⚠️ Ngày kết thúc học phải lớn hơn hoặc bằng Ngày bắt đầu học!");
       }
-      students.push({ id: "hs_" + Date.now(), code, name, classId, visaType, zaloPhone: contact, startDate, endDate });
+      students.push({ id: "hs_" + Date.now(), code, name, classId, visaType, zaloPhone: contact, startDate, endDate, officialTopikDate, officialTopikResult });
       saveState();
       closeAddStudentModal();
       document.getElementById("newStudentCode").value = "";
       document.getElementById("newStudentName").value = "";
       if (document.getElementById("newStudentStartDate")) document.getElementById("newStudentStartDate").value = "";
       if (document.getElementById("newStudentEndDate")) document.getElementById("newStudentEndDate").value = "";
+      if (document.getElementById("newStudentOfficialTopikDate")) document.getElementById("newStudentOfficialTopikDate").value = "";
+      if (document.getElementById("newStudentOfficialTopikResult")) document.getElementById("newStudentOfficialTopikResult").value = "";
       refreshAllViews();
       showToast(`✅ Đã thêm học sinh "${name}" vào lớp!`);
     }
@@ -4689,6 +5024,8 @@
       document.getElementById("editStudentContact").value = s.zaloPhone || "";
       document.getElementById("editStudentStartDate").value = s.startDate || "";
       document.getElementById("editStudentEndDate").value = s.endDate || "";
+      if (document.getElementById("editStudentOfficialTopikDate")) document.getElementById("editStudentOfficialTopikDate").value = s.officialTopikDate || "";
+      if (document.getElementById("editStudentOfficialTopikResult")) document.getElementById("editStudentOfficialTopikResult").value = s.officialTopikResult || "";
       document.getElementById("editStudentModal").style.display = "flex";
     }
 
@@ -4791,6 +5128,12 @@
       s.zaloPhone = document.getElementById("editStudentContact").value.trim();
       s.startDate = startDate;
       s.endDate = endDate;
+      if (document.getElementById("editStudentOfficialTopikDate")) {
+        s.officialTopikDate = document.getElementById("editStudentOfficialTopikDate").value || "";
+      }
+      if (document.getElementById("editStudentOfficialTopikResult")) {
+        s.officialTopikResult = document.getElementById("editStudentOfficialTopikResult").value || "";
+      }
       saveState();
       closeEditStudentModal();
       refreshAllViews();
