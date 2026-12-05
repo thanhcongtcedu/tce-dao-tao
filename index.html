@@ -553,6 +553,7 @@
     .session-cell-btn.st-excused { background: var(--info-bg); color: var(--info); border-color: #93c5fd; }
     .session-cell-btn.st-unexcused { background: var(--danger-bg); color: var(--danger); border-color: #fca5a5; }
     .session-cell-btn.st-off { background: #e2e8f0; color: #64748b; border-color: #cbd5e1; border-style: dashed; }
+    .session-cell-btn.st-pending { background: #f8fafc; color: #94a3b8; border-color: #cbd5e1; border-style: dashed; }
 
     .holiday-pill {
       padding: 5px 10px;
@@ -1135,6 +1136,12 @@
       border-color: #475569;
     }
 
+    body.dark-mode .session-cell-btn.st-pending {
+      background: #0f172a;
+      color: #64748b;
+      border-color: #475569;
+    }
+
     body.dark-mode .student-date-box {
       background: #0f172a !important;
       border-color: #334766 !important;
@@ -1707,7 +1714,7 @@
           </summary>
           <div style="display:flex; flex-direction:column; gap:5px;">
             <div>
-              📅 <strong>1. Điểm danh 10 buổi (T2 &rarr; T6):</strong> Mỗi ngày gồm <strong>S (Ca Sáng)</strong> và <strong>C (Ca Chiều)</strong>. Nhấp vào ô <strong>S</strong> hoặc <strong>C</strong> để đổi trạng thái (✔ Có mặt / ⏰ Muộn / P Phép / ✖ Không phép / 🏖️ Nghỉ). <strong>Ngày bắt đầu &amp; kết thúc học</strong> được cài đặt riêng cho từng học sinh ở cột bên trái; ngày nghỉ hoặc ngoài lịch học của học sinh sẽ tự động trừ khỏi tổng buổi.
+              📅 <strong>1. Điểm danh 10 buổi (T2 &rarr; T6):</strong> Mỗi ngày gồm <strong>S (Ca Sáng)</strong> và <strong>C (Ca Chiều)</strong>. Những buổi chưa học mặc định là <strong>— (Chưa học)</strong>, không bị tự tích đi học. Nhấp vào ô <strong>S</strong> hoặc <strong>C</strong> để đổi trạng thái (<strong>— Chưa học → ✔ Có mặt → ⏰ Muộn → P Phép → ✖ Không phép → 🏖️ Nghỉ</strong>).
             </div>
             <div>
               📌 <strong>2. ĐTB Bài Kiểm Tra 5 buổi (Thang 0–100):</strong>
@@ -2880,16 +2887,28 @@
             weeklyEvaluations[wKey][s.id].topikScores = ["", "", "", "", ""];
           }
         }
+        const todayIso = formatDateISO(getTodayDateOnly());
         days.forEach(d => {
           SESSION_LIST.forEach(ses => {
             const dsKey = getDaySessionRecordKey(d.iso, classId, ses.id);
             if (!attendanceRecords[dsKey]) attendanceRecords[dsKey] = {};
-            if (!attendanceRecords[dsKey][s.id]) {
+            const existingRec = attendanceRecords[dsKey][s.id];
+            if (!existingRec) {
               attendanceRecords[dsKey][s.id] = {
-                status: "present",
+                status: "pending",
                 note: "",
-                checkInTime: ""
+                checkInTime: "",
+                manual: false
               };
+            } else if (
+              d.iso > todayIso &&
+              existingRec.status === "present" &&
+              !existingRec.manual &&
+              !existingRec.checkInTime &&
+              !existingRec.note
+            ) {
+              // Tự động chuyển các ngày tương lai từng bị tích sẵn thành "Chưa học"
+              existingRec.status = "pending";
             }
           });
         });
@@ -2969,6 +2988,7 @@
       let excusedSessions = 0;
       let unexcusedSessions = 0;
       let offSessions = 0;
+      let pendingSessions = 0;
       let activeSessions = 0;
 
       let scoreSum = 0, scoreCount = 0;
@@ -2995,11 +3015,13 @@
         const sessionsOfDay = {};
         SESSION_LIST.forEach(ses => {
           const dsKey = getDaySessionRecordKey(d.iso, classId, ses.id);
-          const rec = attendanceRecords[dsKey]?.[student.id] || { status: "present", note: "" };
-          const effectiveStatus = daySched.isOff ? "off" : (rec.status || "present");
+          const rec = attendanceRecords[dsKey]?.[student.id] || { status: "pending", note: "" };
+          const effectiveStatus = daySched.isOff ? "off" : (rec.status || "pending");
 
           if (effectiveStatus === "off") {
             offSessions++;
+          } else if (effectiveStatus === "pending") {
+            pendingSessions++;
           } else {
             activeSessions++;
             if (effectiveStatus === "present") presentSessions++;
@@ -3100,6 +3122,7 @@
         excusedSessions,
         unexcusedSessions,
         offSessions,
+        pendingSessions,
         totalSessions,
         attendanceRate,
         avgScore,
@@ -3159,6 +3182,7 @@
       if (sum.excusedSessions > 0) shortNotes.push(`📄 Phép: ${sum.excusedSessions}`);
       if (sum.unexcusedSessions > 0) shortNotes.push(`❌ Không phép: ${sum.unexcusedSessions}`);
       if (sum.offSessions > 0) shortNotes.push(`🏖️ Nghỉ lịch: ${sum.offSessions}`);
+      if (sum.pendingSessions > 0) shortNotes.push(`⏳ Chưa học: ${sum.pendingSessions}`);
       const shortAttExtra = shortNotes.length > 0 ? ` (${shortNotes.join(" | ")})` : "";
 
       const lines = [
@@ -3176,7 +3200,9 @@
         lines.push(`📖 Nội dung: ${lessonProgress}`);
       }
 
-      lines.push(`✅ Chuyên cần: ${sum.presentSessions}/${sum.totalSessions} buổi (${sum.attendanceRate}%)${shortAttExtra}`);
+      lines.push(sum.totalSessions > 0
+        ? `✅ Chuyên cần: ${sum.presentSessions}/${sum.totalSessions} buổi đã học (${sum.attendanceRate}%)${shortAttExtra}`
+        : `⏳ Chuyên cần: Chưa học buổi nào${shortAttExtra}`);
       lines.push(`📝 ĐTB Kiểm tra: ${ktText}`);
       lines.push(`🎓 ĐTB TOPIK: ${tpText}`);
       if (sum.wEval.evalComment && sum.wEval.evalComment.trim()) {
@@ -3699,6 +3725,7 @@
     }
 
     function statusShortIcon(st) {
+      if (st === "pending") return "—";
       if (st === "present") return "✔";
       if (st === "late") return "⏰";
       if (st === "excused") return "P";
@@ -3719,10 +3746,11 @@
       const dsKey = getDaySessionRecordKey(d.iso, classId, sessionId);
       ensureWeeklyStructuresForClass(classId);
 
-      const order = ["present", "late", "excused", "unexcused", "off"];
-      const current = attendanceRecords[dsKey][studentId].status || "present";
+      const order = ["pending", "present", "late", "excused", "unexcused", "off"];
+      const current = attendanceRecords[dsKey][studentId].status || "pending";
       const nextStatus = order[(order.indexOf(current) + 1) % order.length];
       attendanceRecords[dsKey][studentId].status = nextStatus;
+      attendanceRecords[dsKey][studentId].manual = true;
       saveState();
       refreshAllViews();
     }
@@ -3931,7 +3959,8 @@
             <td>
               <div class="ten-sessions-grid">${tenSessionsHtml}</div>
               <div style="font-size:11px; margin-top:4px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
-                <span>Tổng kết: <strong style="color:${rateColor};">${sum.presentSessions}/${sum.totalSessions} buổi (${sum.attendanceRate}%)</strong></span>
+                <span>${sum.totalSessions > 0 ? `Đã học: <strong style="color:${rateColor};">${sum.presentSessions}/${sum.totalSessions}b (${sum.attendanceRate}%)</strong>` : `<strong style="color:var(--muted);">Chưa điểm danh</strong>`}</span>
+                ${sum.pendingSessions > 0 ? `<span style="color:var(--muted);">⏳ Chưa học: ${sum.pendingSessions}b</span>` : ""}
                 ${sum.offSessions > 0 ? `<span style="color:var(--muted);">🏖️ Nghỉ: ${sum.offSessions}b</span>` : ""}
               </div>
             </td>
@@ -3997,6 +4026,7 @@
       list.forEach(s => {
         if (!getStudentDayScheduleStatus(s, d.iso).isOff) {
           attendanceRecords[dsKey][s.id].status = "present";
+          attendanceRecords[dsKey][s.id].manual = true;
         }
       });
       saveState();
@@ -4072,17 +4102,33 @@
     function markWholeWeekAll10SessionsPresent() {
       const classId = document.getElementById("classSelect").value;
       const days = getCurrentWeekDays();
+      const todayIso = formatDateISO(getTodayDateOnly());
       ensureWeeklyStructuresForClass(classId);
-      getCurrentClassStudents().forEach(s => {
+      const list = getCurrentClassStudents();
+      if (list.length === 0) return showToast("⚠️ Lớp này chưa có học sinh nào!");
+
+      const hasFutureDays = days.some(d => d.iso > todayIso);
+      const hasPastOrToday = days.some(d => d.iso <= todayIso);
+      let includeFuture = false;
+      if (!hasPastOrToday && hasFutureDays) {
+        if (!confirm("Tuần này chưa diễn ra. Bạn có chắc muốn đánh dấu Có mặt trước cho cả tuần không?")) return;
+        includeFuture = true;
+      }
+
+      list.forEach(s => {
         days.forEach(d => {
+          if (!includeFuture && d.iso > todayIso) return;
+          if (getStudentDayScheduleStatus(s, d.iso).isOff) return;
           SESSION_LIST.forEach(ses => {
             const dsKey = getDaySessionRecordKey(d.iso, classId, ses.id);
             attendanceRecords[dsKey][s.id].status = "present";
+            attendanceRecords[dsKey][s.id].manual = true;
           });
         });
       });
       saveState();
       refreshAllViews();
+      showToast(includeFuture ? "✅ Đã đánh dấu Có mặt cả tuần!" : "✅ Đã đánh dấu Có mặt cho các ngày đã học đến hôm nay (giữ nguyên các ngày chưa học)!");
     }
 
     // 3. RENDER GIAO DIỆN HỌC SINH TRÊN ĐIỆN THOẠI
@@ -4302,7 +4348,7 @@
             </td>
             <td>
               <div>${mini10SessionsHtml}</div>
-              <div style="font-size:11.5px; margin-top:3px;">Tổng kết: <strong>${sum.presentSessions}/${sum.totalSessions} buổi (${sum.attendanceRate}%)</strong>${sum.offSessions > 0 ? ` • 🏖️ Nghỉ: ${sum.offSessions}b` : ""}</div>
+              <div style="font-size:11.5px; margin-top:3px;">${sum.totalSessions > 0 ? `Đã học: <strong>${sum.presentSessions}/${sum.totalSessions} buổi (${sum.attendanceRate}%)</strong>` : `<strong style="color:var(--muted);">Chưa điểm danh</strong>`}${sum.pendingSessions > 0 ? ` • ⏳ Chưa học: ${sum.pendingSessions}b` : ""}${sum.offSessions > 0 ? ` • 🏖️ Nghỉ: ${sum.offSessions}b` : ""}</div>
             </td>
             <td>
               <div>${miniScoresHtml}</div>
@@ -4331,6 +4377,7 @@
     }
 
     function getStatusLabel(status) {
+      if (status === "pending") return "Chưa học";
       if (status === "present") return "Có mặt";
       if (status === "late") return "Đi muộn";
       if (status === "excused") return "Có phép";
