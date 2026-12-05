@@ -3129,49 +3129,51 @@
         .map(d => `${d.shortLabel}: ${d.dailyScore}`)
         .join(" | ");
       const ktText = sum.avgScore !== null
-        ? `${sum.avgScore}/100 điểm – Xếp loại: ${sum.rankInfo.rank}${ktList ? ` (${ktList})` : ""}`
+        ? `${sum.avgScore}/100 – ${sum.rankInfo.rank}`
         : "Chưa có điểm";
 
-      const tpList = sum.dayBreakdown
-        .filter(d => d.topikScore !== "" && d.topikScore !== null && d.topikScore !== undefined)
-        .map(d => `${d.shortLabel}: ${d.topikScore}`)
-        .join(" | ");
       const tpText = sum.topikInfo.hasScore
-        ? `${sum.topikInfo.score}/200 điểm – ${sum.topikInfo.level}${tpList ? ` (${tpList})` : ""}`
+        ? `${sum.topikInfo.score}/200 – ${sum.topikInfo.level}`
         : "Chưa thi";
 
+      const shortNotes = [];
+      if (sum.lateSessions > 0) shortNotes.push(`⏰ Muộn: ${sum.lateSessions}`);
+      if (sum.excusedSessions > 0) shortNotes.push(`📄 Phép: ${sum.excusedSessions}`);
+      if (sum.unexcusedSessions > 0) shortNotes.push(`❌ Không phép: ${sum.unexcusedSessions}`);
+      if (sum.offSessions > 0) shortNotes.push(`🏖️ Nghỉ lịch: ${sum.offSessions}`);
+      const shortAttExtra = shortNotes.length > 0 ? ` (${shortNotes.join(" | ")})` : "";
+
       const lines = [
-        `【${appConfig.companyTitle}】${titleLine}`,
-        `Kính gửi Quý Phụ huynh và Học sinh ${s.name} (Mã HS: ${s.code}),`,
-        `Ban Đào tạo ${appConfig.companyTitle} xin gửi tới gia đình kết quả học tập của em tại lớp ${clsName} (${s.visaType}):`
+        `🏫【${appConfig.companyTitle}】${titleLine}`,
+        `👤 Học sinh: ${s.name} (${s.code})`,
+        `📚 Lớp: ${clsName} (${s.visaType})`
       ];
 
       if (s.startDate || s.endDate) {
         const sTxt = s.startDate ? formatIsoToVNDate(s.startDate) : "...";
         const eTxt = s.endDate ? formatIsoToVNDate(s.endDate) : "...";
-        lines.push(`• Thời gian học của em: ${sTxt} – ${eTxt}`);
+        lines.push(`🗓️ Thời gian học: ${sTxt} – ${eTxt}`);
       }
       if (lessonProgress) {
-        lines.push(`• Nội dung đào tạo: ${lessonProgress}`);
+        lines.push(`📖 Nội dung: ${lessonProgress}`);
       }
 
-      lines.push(`• Chuyên cần: Có mặt ${sum.presentSessions}/${sum.totalSessions} buổi (${sum.attendanceRate}%)${attExtra}`);
-      if (sum.sessionNotes.length > 0) {
-        lines.push(`  Chi tiết buổi muộn/nghỉ: ${sum.sessionNotes.join("; ")}`);
+      lines.push(`✅ Chuyên cần: ${sum.presentSessions}/${sum.totalSessions} buổi (${sum.attendanceRate}%)${shortAttExtra}`);
+      lines.push(`📝 ĐTB Kiểm tra: ${ktText}`);
+      lines.push(`🎓 ĐTB TOPIK: ${tpText}`);
+      if (sum.wEval.evalComment && sum.wEval.evalComment.trim()) {
+        lines.push(`💬 Nhận xét GV: ${sum.wEval.evalComment.trim()}`);
       }
-      lines.push(`• ĐTB Kiểm tra (5 buổi): ${ktText}`);
-      lines.push(`• ĐTB Thi thử TOPIK (5 buổi): ${tpText}`);
-      lines.push(`• Nhận xét của Giáo viên: ${sum.wEval.evalComment?.trim() || "Nề nếp học tập ổn định, tích cực theo kịp bài giảng."}`);
 
       if (sum.needsWarning && sum.reasonsWarning.length > 0) {
-        lines.push(`👉 Rất mong Quý Phụ huynh phối hợp nhắc nhở, động viên em khắc phục (${sum.reasonsWarning.join("; ")}) để sớm cải thiện kết quả.`);
+        lines.push(`⚠️ Lưu ý: ${sum.reasonsWarning.join("; ")}. Mong Quý Phụ huynh nhắc nhở em thêm ạ!`);
       } else if (sum.isPraise) {
-        lines.push(`👉 Ban Đào tạo tuyên dương tinh thần học tập nghiêm túc và thành tích xuất sắc của em. Chúc em tiếp tục giữ vững phong độ!`);
+        lines.push(`🏆 Tuyên dương: Em đạt thành tích xuất sắc, chúc em tiếp tục giữ vững phong độ!`);
       } else {
-        lines.push(`👉 Cảm ơn Quý Phụ huynh đã luôn đồng hành cùng trung tâm trong quá trình học tập của em.`);
+        lines.push(`🌟 Cảm ơn Quý Phụ huynh đã đồng hành cùng trung tâm!`);
       }
 
-      lines.push(`Trân trọng,\nBan Quản Lý Đào Tạo – ${appConfig.companyTitle}`);
+      lines.push(`🙏 Trân trọng – Ban Đào Tạo ${appConfig.companyTitle}.`);
 
       return lines.join("\n");
     }
@@ -3246,20 +3248,20 @@
       const avgKt = ktCount > 0 ? (ktSum / ktCount).toFixed(1) : "--";
 
       const lines = [
-        `【${appConfig.companyTitle}】📊 BÁO CÁO TỔNG HỢP LỚP (${rangeStr})`,
-        `• Đơn vị / Lớp: ${scopeName} (Sĩ số: ${targetStudents.length} HS)`,
-        `• Chuyên cần chung: ${rate}% (${totalPresent}/${totalPossible} buổi)`,
-        `• ĐTB Kiểm tra 5 buổi toàn lớp: ${avgKt}/100`,
-        `• Kết quả Thi thử TOPIK 5 buổi: Đạt TOPIK 2 (${topik2} HS) | Đạt TOPIK 1 (${topik1} HS)${topikFail > 0 ? ` | Chưa đạt (${topikFail} HS)` : ""}`
+        `🏫【${appConfig.companyTitle}】📊 TỔNG HỢP LỚP (${rangeStr})`,
+        `📚 Lớp: ${scopeName} (${targetStudents.length} HS)`,
+        `✅ Chuyên cần: ${rate}% (${totalPresent}/${totalPossible} buổi)`,
+        `📝 ĐTB Kiểm tra: ${avgKt}/100`,
+        `🎓 TOPIK: TOPIK 2 (${topik2}) | TOPIK 1 (${topik1})${topikFail > 0 ? ` | Chưa đạt (${topikFail})` : ""}`
       ];
 
       if (praiseNames.length > 0) {
-        lines.push(`\n🏆 HỌC VIÊN TUYÊN DƯƠNG (${praiseNames.length} HS):\n${praiseNames.join("\n")}`);
+        lines.push(`🏆 Tuyên dương (${praiseNames.length}):\n${praiseNames.join("\n")}`);
       }
       if (warnNames.length > 0) {
-        lines.push(`\n⚠️ HỌC VIÊN CẦN NHẮC NHỞ (${warnNames.length} HS):\n${warnNames.join("\n")}`);
+        lines.push(`⚠️ Nhắc nhở (${warnNames.length}):\n${warnNames.join("\n")}`);
       }
-      lines.push(`\nTrân trọng,\nBan Quản Lý Đào Tạo – ${appConfig.companyTitle}`);
+      lines.push(`🙏 Trân trọng – Ban Đào Tạo ${appConfig.companyTitle}.`);
 
       const msg = lines.join("\n");
       const ta = document.getElementById("zaloMessageTextarea");
