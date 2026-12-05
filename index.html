@@ -3478,11 +3478,6 @@
         : `⏳ Chuyên cần: Chưa học buổi nào${shortAttExtra}`);
       lines.push(`📝 ĐTB Kiểm tra: ${ktText}`);
       lines.push(`🎓 ĐTB Thi thử TOPIK: ${tpText}`);
-      if (isOfficialTopikRegistered(s)) {
-        const oDate = s.officialTopikDate ? ` (${formatIsoToVNDate(s.officialTopikDate)})` : "";
-        const oRes = s.officialTopikResult || "Đã đăng ký";
-        lines.push(`🏅 Thi TOPIK thật (Hội đồng): ${oRes}${oDate}`);
-      }
       if (sum.wEval.evalComment && sum.wEval.evalComment.trim()) {
         lines.push(`💬 Nhận xét GV: ${sum.wEval.evalComment.trim()}`);
       }
